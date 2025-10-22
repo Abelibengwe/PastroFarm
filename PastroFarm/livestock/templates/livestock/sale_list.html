@@ -1,0 +1,98 @@
+{% extends 'livestock/base.html' %}
+
+{% block title %}Sales - PastroFarm{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2 data-translate="Sales Records">💰 Sales Records</h2>
+    <a href="/admin/livestock/sale/add/" class="btn btn-primary"><span data-translate="Add Sale">+ Add Sale</span></a>
+</div>
+
+<!-- Filters -->
+<div class="card">
+    <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: end;">
+        <div class="form-group" style="margin-bottom: 0;">
+            <label data-translate="Sale Status">Sale Status</label>
+            <select name="status" class="form-control">
+                <option value="" data-translate="All Status">All Status</option>
+                <option value="pending" {% if selected_status == 'pending' %}selected{% endif %} data-translate="Pending">Pending</option>
+                <option value="completed" {% if selected_status == 'completed' %}selected{% endif %} data-translate="Completed">Completed</option>
+                <option value="cancelled" {% if selected_status == 'cancelled' %}selected{% endif %} data-translate="Cancelled">Cancelled</option>
+            </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label data-translate="Payment Status">Payment Status</label>
+            <select name="payment_status" class="form-control">
+                <option value="" data-translate="All Payment Status">All Payment Status</option>
+                <option value="paid" {% if selected_payment_status == 'paid' %}selected{% endif %} data-translate="Paid">Paid</option>
+                <option value="partial" {% if selected_payment_status == 'partial' %}selected{% endif %} data-translate="Partial">Partial</option>
+                <option value="pending" {% if selected_payment_status == 'pending' %}selected{% endif %} data-translate="Pending">Pending</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary" data-translate="Filter">Filter</button>
+        <a href="{% url 'livestock:sale_list' %}" class="btn btn-secondary" data-translate="Reset">Reset</a>
+    </form>
+</div>
+
+<!-- Sales List -->
+<div class="card">
+    <div class="card-header"><span data-translate="Total Sales:">Total Sales:</span> {{ sales.count }}</div>
+    {% if sales %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-translate="Animal Tag">Animal Tag</th>
+                        <th data-translate="Category">Category</th>
+                        <th data-translate="Buyer Name">Buyer Name</th>
+                        <th data-translate="Sale Price">Sale Price</th>
+                        <th data-translate="Profit">Profit</th>
+                        <th data-translate="Sale Date">Sale Date</th>
+                        <th data-translate="Payment Status">Payment Status</th>
+                        <th data-translate="Status">Status</th>
+                        <th data-translate="Action">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sale in sales %}
+                    <tr>
+                        <td><strong>{{ sale.animal.tag_number }}</strong></td>
+                        <td>
+                            {% if sale.animal.category == 'cow' %}🐄{% elif sale.animal.category == 'sheep' %}🐑{% else %}🐐{% endif %}
+                            {{ sale.animal.get_category_display }}
+                        </td>
+                        <td>{{ sale.buyer_name }}</td>
+                        <td>${{ sale.sale_price }}</td>
+                        <td>
+                            {% with profit=sale.profit %}
+                                {% if profit >= 0 %}
+                                    <span style="color: green;">+${{ profit }}</span>
+                                {% else %}
+                                    <span style="color: red;">-${{ profit|abs }}</span>
+                                {% endif %}
+                            {% endwith %}
+                        </td>
+                        <td>{{ sale.sale_date|date:"M d, Y" }}</td>
+                        <td>
+                            <span class="badge badge-{% if sale.payment_status == 'paid' %}success{% elif sale.payment_status == 'partial' %}warning{% else %}danger{% endif %}">
+                                {{ sale.get_payment_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge badge-{% if sale.status == 'completed' %}success{% elif sale.status == 'pending' %}warning{% else %}danger{% endif %}">
+                                {{ sale.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'livestock:sale_detail' sale.pk %}" class="btn btn-small btn-primary" data-translate="View">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p data-translate="No sales found.">No sales found.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends 'livestock/base.html' %}
+
+{% block title %}Production Records - PastroFarm{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2 data-translate="Production Records">📦 Production Records</h2>
+    <a href="/admin/livestock/production/add/" class="btn btn-primary"><span data-translate="Add Production">+ Add Production</span></a>
+</div>
+
+<!-- Filters -->
+<div class="card">
+    <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: end;">
+        <div class="form-group" style="margin-bottom: 0;">
+            <label data-translate="Production Type">Production Type</label>
+            <select name="type" class="form-control">
+                <option value="" data-translate="All Types">All Types</option>
+                <option value="milk" {% if selected_type == 'milk' %}selected{% endif %} data-translate="Milk">Milk</option>
+                <option value="wool" {% if selected_type == 'wool' %}selected{% endif %} data-translate="Wool">Wool</option>
+                <option value="offspring" {% if selected_type == 'offspring' %}selected{% endif %} data-translate="Offspring">Offspring</option>
+                <option value="other" {% if selected_type == 'other' %}selected{% endif %} data-translate="Other">Other</option>
+            </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label data-translate="Animal Category">Animal Category</label>
+            <select name="category" class="form-control">
+                <option value="" data-translate="All Categories">All Categories</option>
+                <option value="cow" {% if selected_category == 'cow' %}selected{% endif %} data-translate="Cow">Cow</option>
+                <option value="sheep" {% if selected_category == 'sheep' %}selected{% endif %} data-translate="Sheep">Sheep</option>
+                <option value="goat" {% if selected_category == 'goat' %}selected{% endif %} data-translate="Goat">Goat</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary" data-translate="Filter">Filter</button>
+        <a href="{% url 'livestock:production_list' %}" class="btn btn-secondary" data-translate="Reset">Reset</a>
+    </form>
+</div>
+
+<!-- Production List -->
+<div class="card">
+    <div class="card-header"><span data-translate="Total Records:">Total Records:</span> {{ productions.count }}</div>
+    {% if productions %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-translate="Animal Tag">Animal Tag</th>
+                        <th data-translate="Category">Category</th>
+                        <th data-translate="Production Type">Production Type</th>
+                        <th data-translate="Quantity">Quantity</th>
+                        <th data-translate="Quality Grade">Quality Grade</th>
+                        <th data-translate="Production Date">Production Date</th>
+                        <th data-translate="Recorded By">Recorded By</th>
+                        <th data-translate="Action">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prod in productions %}
+                    <tr>
+                        <td><strong>{{ prod.animal.tag_number }}</strong></td>
+                        <td>
+                            {% if prod.animal.category == 'cow' %}🐄{% elif prod.animal.category == 'sheep' %}🐑{% else %}🐐{% endif %}
+                            {{ prod.animal.get_category_display }}
+                        </td>
+                        <td>{{ prod.get_production_type_display }}</td>
+                        <td>{{ prod.quantity }} {{ prod.unit }}</td>
+                        <td>{{ prod.quality_grade|default:"N/A" }}</td>
+                        <td>{{ prod.production_date|date:"M d, Y" }}</td>
+                        <td>{{ prod.recorded_by|default:"N/A" }}</td>
+                        <td>
+                            <a href="{% url 'livestock:production_detail' prod.pk %}" class="btn btn-small btn-primary" data-translate="View">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p data-translate="No production records found.">No production records found.</p>
+    {% endif %}
+</div>
+{% endblock %}

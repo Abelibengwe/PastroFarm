@@ -1,0 +1,296 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>{% block title %}PastroFarm - Livestock Management{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20251021-fullscreen-background">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="{% url 'livestock:home' %}" style="text-decoration: none; color: white;">
+                    <h1>🐄 PastroFarm</h1>
+                    <p data-translate="Livestock Management System">Livestock Management System</p>
+                </a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="{% url 'livestock:home' %}" class="nav-link" data-translate="Home">Home</a></li>
+                
+                {% if user.is_authenticated %}
+                    <!-- Dashboard link - changes based on user type -->
+                    {% if user.profile.is_admin %}
+                    <li><a href="{% url 'livestock:dashboard' %}" class="nav-link" data-translate="Dashboard">Dashboard</a></li>
+                    {% else %}
+                    <li><a href="{% url 'livestock:vendor_dashboard' %}" class="nav-link" data-translate="Dashboard">Dashboard</a></li>
+                    {% endif %}
+                {% endif %}
+                
+                <!-- Language Selector -->
+                <li class="language-selector">
+                    <span class="nav-link" style="opacity: 0.9;" data-translate="Language:">🌐 Language:</span>
+                    <div class="flag-picker" id="flagPicker">
+                        <button class="flag-btn" id="flagToggle" aria-label="Switch Language" title="Switch Language" onclick="toggleLanguage()">
+                            <img id="flagImage" src="{% static 'img/flags/uk.png' %}" alt="Language Flag"/>
+                        </button>
+                    </div>
+                </li>
+                
+                {% if user.is_authenticated %}
+                    <li style="margin-left: auto; border-left: 1px solid rgba(255,255,255,0.3); padding-left: 1rem;">
+                        <span class="nav-link" style="opacity: 0.8;">👤 {{ user.username }}</span>
+                    </li>
+                    <li><a href="{% url 'logout' %}" class="nav-link" data-translate="Logout">Logout</a></li>
+                {% else %}
+                    <li style="margin-left: auto;"><a href="{% url 'login' %}" class="nav-link" data-translate="Login">Login</a></li>
+                    <li><a href="/admin/" class="nav-link" data-translate="Admin">Admin</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <div class="page-wrapper">
+        <div class="layout-container">
+        <!-- Sidebar (only for logged-in users) -->
+        {% if user.is_authenticated %}
+        <!-- Overlay backdrop -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+        
+        <!-- Hamburger toggle button - floating, separate from sidebar -->
+        <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" aria-label="Toggle Sidebar">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        
+        <aside class="sidebar collapsed" id="sidebar">
+            <nav class="sidebar-nav">
+                <!-- Animals with submenu -->
+                <!-- LIVESTOCK Section -->
+                <div class="sidebar-item-with-submenu">
+                    <a href="{% url 'livestock:animal_list' %}" class="sidebar-link" onclick="event.preventDefault(); toggleSubmenu('livestockSubmenu')">
+                        <span data-translate="🐄 Livestock">🐄 Livestock</span>
+                        <span class="submenu-arrow">▼</span>
+                    </a>
+                    <div class="sidebar-submenu" id="livestockSubmenu">
+                        <a href="{% url 'livestock:animal_list' %}?category=cow" class="sidebar-sublink" onclick="closeSidebarOnClick()">
+                            <span class="submenu-marker">•</span>
+                            <span data-translate="Cows">Cows</span>
+                        </a>
+                        <a href="{% url 'livestock:animal_list' %}?category=goat" class="sidebar-sublink" onclick="closeSidebarOnClick()">
+                            <span class="submenu-marker">•</span>
+                            <span data-translate="Goats">Goats</span>
+                        </a>
+                        <a href="{% url 'livestock:animal_list' %}?category=sheep" class="sidebar-sublink" onclick="closeSidebarOnClick()">
+                            <span class="submenu-marker">•</span>
+                            <span data-translate="Sheep">Sheep</span>
+                        </a>
+                        <a href="{% url 'livestock:production_list' %}" class="sidebar-sublink" onclick="closeSidebarOnClick()">
+                            <span class="submenu-marker">•</span>
+                            <span data-translate="Production">Production</span>
+                        </a>
+                        <a href="{% url 'livestock:sale_list' %}" class="sidebar-sublink" onclick="closeSidebarOnClick()">
+                            <span class="submenu-marker">•</span>
+                            <span data-translate="Sales">Sales</span>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- POULTRY Section -->
+                <div class="sidebar-item-with-submenu">
+                    <a href="{% url 'poultry:bird_list' %}" class="sidebar-link" onclick="event.preventDefault(); toggleSubmenu('poultrySubmenu')">
+                        <span data-translate="🐔 Poultry">🐔 Poultry</span>
+                        <span class="submenu-arrow">▼</span>
+                    </a>
+                    <div class="sidebar-submenu" id="poultrySubmenu">
+                        <a href="{% url 'poultry:bird_list' %}?category=chicken" class="sidebar-sublink" onclick="closeSidebarOnClick()">
+                            <span class="submenu-marker">•</span>
+                            <span data-translate="Chickens">Chickens</span>
+                        </a>
+                        <a href="{% url 'poultry:bird_list' %}?category=duck" class="sidebar-sublink" onclick="closeSidebarOnClick()">
+                            <span class="submenu-marker">•</span>
+                            <span data-translate="Ducks">Ducks</span>
+                        </a>
+                        <a href="{% url 'poultry:bird_list' %}?category=turkey" class="sidebar-sublink" onclick="closeSidebarOnClick()">
+                            <span class="submenu-marker">•</span>
+                            <span data-translate="Turkeys">Turkeys</span>
+                        </a>
+                        <a href="{% url 'poultry:bird_list' %}?category=goose" class="sidebar-sublink" onclick="closeSidebarOnClick()">
+                            <span class="submenu-marker">•</span>
+                            <span data-translate="Geese">Geese</span>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- AQUATIC Section -->
+                <div class="sidebar-item-with-submenu">
+                    <a href="{% url 'aquatic:fish_list' %}" class="sidebar-link" onclick="event.preventDefault(); toggleSubmenu('aquaticSubmenu')">
+                        <span data-translate="🐟 Aquatic">🐟 Aquatic</span>
+                        <span class="submenu-arrow">▼</span>
+                    </a>
+                    <div class="sidebar-submenu" id="aquaticSubmenu">
+                        <a href="{% url 'aquatic:fish_list' %}?category=tilapia" class="sidebar-sublink" onclick="closeSidebarOnClick()">
+                            <span class="submenu-marker">•</span>
+                            <span data-translate="Tilapia">Tilapia</span>
+                        </a>
+                        <a href="{% url 'aquatic:fish_list' %}?category=catfish" class="sidebar-sublink" onclick="closeSidebarOnClick()">
+                            <span class="submenu-marker">•</span>
+                            <span data-translate="Catfish">Catfish</span>
+                        </a>
+                        <a href="{% url 'aquatic:fish_list' %}?category=carp" class="sidebar-sublink" onclick="closeSidebarOnClick()">
+                            <span class="submenu-marker">•</span>
+                            <span data-translate="Carp">Carp</span>
+                        </a>
+                        <a href="{% url 'aquatic:fish_list' %}?category=trout" class="sidebar-sublink" onclick="closeSidebarOnClick()">
+                            <span class="submenu-marker">•</span>
+                            <span data-translate="Trout">Trout</span>
+                        </a>
+                        <a href="{% url 'aquatic:dashboard' %}" class="sidebar-sublink" onclick="closeSidebarOnClick()">
+                            <span class="submenu-marker">•</span>
+                            <span data-translate="Dashboard">Dashboard</span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+        {% endif %}
+
+        <!-- Main Content Area -->
+        <main class="main-content {% if not user.is_authenticated %}full-width{% endif %}">
+            <div class="container">
+                {% if messages %}
+                    <div class="messages">
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% block content %}
+                {% endblock %}
+            </div>
+        </main>
+        </div>
+    </div>
+
+    <footer class="footer {% if user.is_authenticated %}footer-with-sidebar{% endif %}">
+        <p>&copy; 2025 PastroFarm. <span data-translate="All rights reserved">All rights reserved</span>.</p>
+    </footer>
+
+    <script src="{% static 'js/main.js' %}"></script>
+    <script src="{% static 'js/translations.js' %}"></script>
+    <script>
+        // Toggle sidebar visibility (dropdown style - no content shift)
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            
+            if (sidebar && overlay) {
+                sidebar.classList.toggle('collapsed');
+                overlay.classList.toggle('active');
+                
+                // Save state to localStorage
+                const isCollapsed = sidebar.classList.contains('collapsed');
+                try { localStorage.setItem('sidebarCollapsed', isCollapsed); } catch(e) {}
+            }
+        }
+
+        // Close sidebar when a menu item is clicked
+        function closeSidebarOnClick() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            
+            if (sidebar && overlay) {
+                sidebar.classList.add('collapsed');
+                overlay.classList.remove('active');
+                
+                // Update localStorage
+                try { localStorage.setItem('sidebarCollapsed', 'true'); } catch(e) {}
+            }
+        }
+
+        // Toggle submenu visibility
+        function toggleSubmenu(submenuId) {
+            const submenu = document.getElementById(submenuId);
+            const arrow = submenu.previousElementSibling.querySelector('.submenu-arrow');
+            
+            if (submenu) {
+                submenu.classList.toggle('open');
+                if (arrow) {
+                    arrow.style.transform = submenu.classList.contains('open') ? 'rotate(180deg)' : 'rotate(0deg)';
+                }
+            }
+        }
+
+        // Toggle between languages
+        function toggleLanguage() {
+            const saved = (function(){ try { return localStorage.getItem('selectedLanguage'); } catch(e) { return null; } })();
+            const currentLang = saved || 'en';
+            const newLang = currentLang === 'en' ? 'sw' : 'en';
+            changeLanguage(newLang);
+        }
+
+        // Language selector functionality with instant translation
+        function changeLanguage(lang) {
+            // Apply translation immediately
+            translatePage(lang);
+            
+            // Update flag image based on selected language
+            const flagImage = document.getElementById('flagImage');
+            if (flagImage) {
+                if (lang === 'en') {
+                    flagImage.src = "{% static 'img/flags/uk.png' %}";
+                    flagImage.alt = "UK";
+                } else if (lang === 'sw') {
+                    flagImage.src = "{% static 'img/flags/tanzania.png' %}";
+                    flagImage.alt = "Tanzania";
+                }
+            }
+
+            // Persist selection
+            try { localStorage.setItem('selectedLanguage', lang); } catch(e) {}
+        }
+    </script>
+    <script>
+        // On load, set the correct flag according to saved preference or default
+        document.addEventListener('DOMContentLoaded', function(){
+            const saved = (function(){ try { return localStorage.getItem('selectedLanguage'); } catch(e) { return null; } })();
+            const lang = saved || 'en';
+            // Ensure translatePage runs if translations.js hasn't already applied
+            if (typeof translatePage === 'function') {
+                translatePage(lang);
+            }
+            // Update flag image
+            const flagImage = document.getElementById('flagImage');
+            if (flagImage && lang === 'sw') {
+                flagImage.src = "{% static 'img/flags/tanzania.png' %}";
+                flagImage.alt = "Tanzania";
+            }
+
+            // Restore sidebar state from localStorage (default: collapsed/hidden)
+            const sidebarCollapsed = (function(){ try { return localStorage.getItem('sidebarCollapsed'); } catch(e) { return null; } })();
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            
+            // Default behavior: sidebar starts collapsed (hidden)
+            if (sidebarCollapsed !== 'false') {
+                if (sidebar) sidebar.classList.add('collapsed');
+                if (overlay) overlay.classList.remove('active');
+            } else {
+                // If user left it open, show it
+                if (sidebar) sidebar.classList.remove('collapsed');
+                if (overlay) overlay.classList.add('active');
+            }
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

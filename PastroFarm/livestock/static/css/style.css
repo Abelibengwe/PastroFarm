@@ -1,0 +1,774 @@
+/* Reset and Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    color: #333;
+    background-color: #f4f7f9;
+    margin: 0;
+    padding: 0 0 70px 0;
+    min-height: 100vh;
+}
+
+.page-wrapper {
+    /* Let the page wrapper grow to fill available space so the footer is pushed to the end
+       when content is short. The navbar is fixed so we keep a top margin. */
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    margin-top: 70px;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Main content container - ensure it doesn't overlap sidebar area */
+.main-content > .container {
+    margin-left: 0;
+    padding-right: 20px;
+}
+
+.main-content > .container {
+    flex: 1;
+}
+
+/* Navigation Bar */
+.navbar {
+    background: linear-gradient(135deg, #2c5f2d 0%, #4a9d4f 100%);
+    color: white;
+    padding: 1rem 0;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    z-index: 1000;
+    height: 70px;
+}
+
+.navbar .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 100%;
+}
+
+.nav-brand h1 {
+    font-size: 1.8rem;
+    margin-bottom: 0.2rem;
+}
+
+.nav-brand p {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.nav-menu {
+    display: flex;
+    list-style: none;
+    gap: 2rem;
+    align-items: center;
+}
+
+.nav-link {
+    color: white;
+    text-decoration: none;
+    padding: 0.5rem 1rem;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+}
+
+.nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Language Selector */
+.language-selector {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.language-dropdown {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 0.4rem 0.8rem;
+    border-radius: 5px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    outline: none;
+}
+
+/* Make sure flag emojis render nicely and have space */
+.language-dropdown, .language-dropdown option {
+    font-family: 'Segoe UI Emoji', 'Segoe UI Symbol', 'Segoe UI', Tahoma, sans-serif;
+    font-size: 0.95rem;
+}
+
+.language-dropdown option {
+    padding-left: 0.25rem;
+}
+
+/* Flag picker styles - Single toggle button */
+.flag-picker {
+    display: inline-flex;
+    align-items: center;
+}
+
+.flag-btn {
+    background: transparent;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    padding: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    overflow: hidden;
+    width: 48px;
+    height: 32px;
+}
+
+.flag-btn:hover {
+    border-color: rgba(255, 255, 255, 0.8);
+    transform: scale(1.15);
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.4);
+}
+
+.flag-btn:active {
+    transform: scale(1.05);
+}
+
+.flag-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.flag-btn:focus {
+    outline: 2px solid rgba(74,157,79,0.7);
+    outline-offset: 3px;
+}
+
+.language-dropdown:hover {
+    background-color: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+.language-dropdown option {
+    background-color: #2c5f2d;
+    color: white;
+    padding: 0.5rem;
+}
+
+/* Layout Container */
+.layout-container {
+    display: flex;
+    flex: 1;
+    position: relative;
+    padding-top: 0;
+}
+
+/* Sidebar - Joins with hamburger to form one unit */
+.sidebar {
+    position: fixed;
+    left: 10px;
+    top: 75px;  /* Same position as hamburger - they connect */
+    width: 200px;
+    background: white;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    z-index: 900;
+    display: flex;
+    flex-direction: column;
+    max-height: 400px;
+    padding-top: 58px;  /* Space for hamburger (48px + 10px gap) */
+    transition: max-height 0.4s ease, opacity 0.3s ease, visibility 0.3s ease, padding-top 0.3s ease;
+    overflow-y: auto;
+}
+
+/* Sidebar collapsed state - completely hidden */
+.sidebar.collapsed {
+    max-height: 0;
+    opacity: 0;
+    visibility: hidden;
+    overflow: hidden;
+    box-shadow: none;
+    border: none;
+    padding-top: 0;  /* Remove padding when collapsed */
+}
+
+/* Sidebar open state - visible with menu */
+.sidebar:not(.collapsed) {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Overlay backdrop when sidebar is open */
+.sidebar-overlay {
+    position: fixed;
+    top: 70px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 800;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.sidebar-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.sidebar-header {
+    padding: 0.75rem 1rem;
+    background: #f8f9fa;
+    border-bottom: 2px solid #4a9d4f;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.sidebar-header h3 {
+    color: #2c5f2d;
+    font-size: 1.1rem;
+    margin: 0;
+    font-weight: 600;
+}
+
+/* Hamburger button - floating button separate from sidebar */
+.sidebar-toggle {
+    position: fixed;
+    left: 10px;
+    top: 75px;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    padding: 0.75rem;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    box-shadow: none;
+    transition: all 0.3s ease;
+    width: 48px;
+    height: 48px;
+}
+
+.sidebar-toggle:hover {
+    background: rgba(255, 255, 255, 0.3);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+}
+
+.sidebar-toggle span {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background-color: #000;
+    border-radius: 1px;
+    transition: all 0.3s ease;
+}
+
+.sidebar-toggle:hover span {
+    background-color: #2c5f2d;
+}
+
+/* Hamburger stays visible at all times */
+
+/* Sidebar Navigation - Compact features list */
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    padding: 0.75rem 0;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.7rem 1.2rem;
+    color: #333;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border-left: 3px solid transparent;
+    font-size: 0.95rem;
+}
+
+.sidebar-link:hover {
+    background: #f0f8f0;
+    color: #2c5f2d;
+    border-left-color: #4a9d4f;
+}
+
+.sidebar-link.active {
+    background: #e8f5e9;
+    border-left-color: #4a9d4f;
+    color: #2c5f2d;
+    font-weight: 600;
+}
+
+/* Submenu styles */
+.sidebar-item-with-submenu {
+    position: relative;
+}
+
+.submenu-arrow {
+    margin-left: auto;
+    font-size: 0.7rem;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-submenu {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+    background: #f8f9fa;
+}
+
+.sidebar-submenu.open {
+    max-height: 200px;
+}
+
+.sidebar-sublink {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1rem 0.6rem 2rem;
+    color: #555;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border-left: 3px solid transparent;
+    font-size: 0.85rem;
+}
+
+.sidebar-sublink:hover {
+    background: #e8f5e9;
+    color: #2c5f2d;
+    border-left-color: #4a9d4f;
+}
+
+.submenu-marker {
+    color: #4a9d4f;
+    font-size: 1.2rem;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+/* Main Content - Add left padding to avoid sidebar overlap */
+.main-content {
+    flex: 1;
+    margin-left: 0;
+    padding: 2rem;
+    padding-left: 240px;
+    transition: padding 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+@media (max-width: 768px) {
+    .main-content {
+        padding-left: 2rem;
+    }
+}
+
+/* Layout container - no shift for dropdown */
+.layout-container {
+    transition: none;
+}
+
+/* Full Width for Home Page (No Sidebar) */
+.main-content.full-width {
+    margin-left: 0 !important;
+    width: 100%;
+    padding: 0;
+}
+
+.main-content.full-width .container {
+    max-width: 100%;
+    padding: 0;
+}
+
+/* Messages */
+.messages {
+    margin-bottom: 1rem;
+}
+
+.alert {
+    padding: 1rem;
+    border-radius: 5px;
+    margin-bottom: 1rem;
+}
+
+.alert-success {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.alert-error {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.alert-warning {
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeeba;
+}
+
+/* Page Header */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 3px solid #4a9d4f;
+}
+
+.page-header h2 {
+    color: #2c5f2d;
+    font-size: 2rem;
+}
+
+/* Buttons */
+.btn {
+    display: inline-block;
+    padding: 0.6rem 1.5rem;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 1rem;
+    transition: all 0.3s;
+}
+
+.btn-primary {
+    background-color: #4a9d4f;
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #3a8d3f;
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background-color: #5a6268;
+}
+
+.btn-danger {
+    background-color: #dc3545;
+    color: white;
+}
+
+.btn-danger:hover {
+    background-color: #c82333;
+}
+
+.btn-small {
+    padding: 0.4rem 1rem;
+    font-size: 0.9rem;
+}
+
+/* Cards - Optimized layout */
+.card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    width: 100%;
+    max-width: 100%;
+}
+
+.card-header {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: #2c5f2d;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #e9ecef;
+}
+
+/* Dashboard Stats - Optimized for sidebar */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 100%;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    text-align: center;
+    transition: transform 0.3s;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-card .icon {
+    font-size: 3rem;
+    margin-bottom: 0.5rem;
+}
+
+.stat-card .number {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #2c5f2d;
+}
+
+.stat-card .label {
+    color: #6c757d;
+    font-size: 1rem;
+}
+
+/* Tables */
+.table-container {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead {
+    background-color: #2c5f2d;
+    color: white;
+}
+
+th, td {
+    padding: 1rem;
+    text-align: left;
+}
+
+tbody tr {
+    border-bottom: 1px solid #e9ecef;
+}
+
+tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: bold;
+}
+
+.badge-success {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.badge-warning {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.badge-danger {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+.badge-info {
+    background-color: #d1ecf1;
+    color: #0c5460;
+}
+
+/* Forms */
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: bold;
+    color: #2c5f2d;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ced4da;
+    border-radius: 5px;
+    font-size: 1rem;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #4a9d4f;
+    box-shadow: 0 0 0 0.2rem rgba(74, 157, 79, 0.25);
+}
+
+select.form-control {
+    cursor: pointer;
+}
+
+/* Detail View */
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1rem;
+}
+
+.detail-item {
+    padding: 1rem;
+    background-color: #f8f9fa;
+    border-radius: 5px;
+}
+
+.detail-item label {
+    font-weight: bold;
+    color: #6c757d;
+    display: block;
+    margin-bottom: 0.3rem;
+}
+
+.detail-item value {
+    color: #333;
+    font-size: 1.1rem;
+}
+
+/* Footer - Full Screen Width */
+.footer {
+    background-color: #2c5f2d;
+    color: white;
+    text-align: center;
+    padding: 1.5rem 0;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+    border-top: 5px solid #4a9d4f;
+    /* Normal document flow so footer appears after page content. Using full-width so
+       background spans the viewport; content inside can be constrained with .container. */
+    position: relative;
+    width: 100%;
+    z-index: 100;
+}
+
+.footer p {
+    margin: 0;
+    padding: 0 2rem;
+}
+
+/* Footer adjusts when sidebar is present - moves to the right */
+.footer-with-sidebar {
+    /* Keep same visual style regardless of sidebar; no left offset so footer spans full width */
+    width: 100%;
+}
+
+/* Add padding to body to prevent content from hiding under fixed footer */
+/* No bottom padding needed now that footer participates in normal document flow. */
+body {
+    padding-bottom: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .navbar .container {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .nav-menu {
+        flex-direction: column;
+        gap: 0.5rem;
+        text-align: center;
+    }
+
+    .layout-container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        top: 0;
+        border-right: none;
+        border-bottom: 3px solid #4a9d4f;
+    }
+
+    .main-content {
+        margin-left: 0;
+        padding: 1rem;
+    }
+
+    .main-content {
+        padding: 1rem;
+    }
+
+    .main-content.full-width {
+        margin-left: 0;
+    }
+
+    .footer-with-sidebar {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .page-header {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    table {
+        font-size: 0.9rem;
+    }
+
+    th, td {
+        padding: 0.5rem;
+    }
+}

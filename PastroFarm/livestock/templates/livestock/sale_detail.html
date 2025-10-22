@@ -1,0 +1,139 @@
+{% extends 'livestock/base.html' %}
+
+{% block title %}Sale Detail - PastroFarm{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>💰 Sale Details</h2>
+    <div>
+        <a href="{% url 'livestock:sale_list' %}" class="btn btn-secondary">← Back to List</a>
+        <a href="/admin/livestock/sale/{{ sale.pk }}/change/" class="btn btn-primary">Edit</a>
+    </div>
+</div>
+
+<!-- Animal Information -->
+<div class="card">
+    <div class="card-header">Animal Information</div>
+    <div class="detail-grid">
+        <div class="detail-item">
+            <label>Animal Tag</label>
+            <value>
+                <a href="{% url 'livestock:animal_detail' sale.animal.pk %}">{{ sale.animal.tag_number }}</a>
+            </value>
+        </div>
+        <div class="detail-item">
+            <label>Category</label>
+            <value>{{ sale.animal.get_category_display }}</value>
+        </div>
+        <div class="detail-item">
+            <label>Breed</label>
+            <value>{{ sale.animal.breed }}</value>
+        </div>
+        <div class="detail-item">
+            <label>Age at Sale</label>
+            <value>{{ sale.animal.age }} years</value>
+        </div>
+    </div>
+</div>
+
+<!-- Buyer Information -->
+<div class="card">
+    <div class="card-header">Buyer Information</div>
+    <div class="detail-grid">
+        <div class="detail-item">
+            <label>Buyer Name</label>
+            <value>{{ sale.buyer_name }}</value>
+        </div>
+        <div class="detail-item">
+            <label>Contact</label>
+            <value>{{ sale.buyer_contact|default:"N/A" }}</value>
+        </div>
+    </div>
+    {% if sale.buyer_address %}
+    <div class="detail-item" style="margin-top: 1rem;">
+        <label>Address</label>
+        <value>{{ sale.buyer_address|linebreaks }}</value>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Sale Details -->
+<div class="card">
+    <div class="card-header">Sale Details</div>
+    <div class="detail-grid">
+        <div class="detail-item">
+            <label>Sale Date</label>
+            <value>{{ sale.sale_date|date:"M d, Y" }}</value>
+        </div>
+        <div class="detail-item">
+            <label>Sale Price</label>
+            <value>${{ sale.sale_price }}</value>
+        </div>
+        <div class="detail-item">
+            <label>Acquisition Cost</label>
+            <value>${{ sale.animal.acquisition_cost }}</value>
+        </div>
+        <div class="detail-item">
+            <label>Profit/Loss</label>
+            <value>
+                {% with profit=sale.profit %}
+                    {% if profit >= 0 %}
+                        <span style="color: green; font-weight: bold;">+${{ profit }}</span>
+                    {% else %}
+                        <span style="color: red; font-weight: bold;">-${{ profit|abs }}</span>
+                    {% endif %}
+                {% endwith %}
+            </value>
+        </div>
+        <div class="detail-item">
+            <label>Payment Method</label>
+            <value>{{ sale.payment_method|default:"N/A" }}</value>
+        </div>
+        <div class="detail-item">
+            <label>Payment Status</label>
+            <value>
+                <span class="badge badge-{% if sale.payment_status == 'paid' %}success{% elif sale.payment_status == 'partial' %}warning{% else %}danger{% endif %}">
+                    {{ sale.get_payment_status_display }}
+                </span>
+            </value>
+        </div>
+        <div class="detail-item">
+            <label>Sale Status</label>
+            <value>
+                <span class="badge badge-{% if sale.status == 'completed' %}success{% elif sale.status == 'pending' %}warning{% else %}danger{% endif %}">
+                    {{ sale.get_status_display }}
+                </span>
+            </value>
+        </div>
+    </div>
+</div>
+
+<!-- Notes -->
+{% if sale.notes %}
+<div class="card">
+    <div class="card-header">Notes</div>
+    <div class="detail-item">
+        <value>{{ sale.notes|linebreaks }}</value>
+    </div>
+</div>
+{% endif %}
+
+<!-- Record Keeping -->
+<div class="card">
+    <div class="card-header">Record Information</div>
+    <div class="detail-grid">
+        <div class="detail-item">
+            <label>Recorded By</label>
+            <value>{{ sale.recorded_by|default:"N/A" }}</value>
+        </div>
+        <div class="detail-item">
+            <label>Created At</label>
+            <value>{{ sale.created_at|date:"M d, Y H:i" }}</value>
+        </div>
+        <div class="detail-item">
+            <label>Last Updated</label>
+            <value>{{ sale.updated_at|date:"M d, Y H:i" }}</value>
+        </div>
+    </div>
+</div>
+{% endblock %}

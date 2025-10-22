@@ -1,0 +1,191 @@
+{% extends 'livestock/base.html' %}
+{% load static %}
+
+{% block title %}{{ fish.tag_number }} - Fish Detail{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🐟 Fish Details</h1>
+    <p>{{ fish.tag_number }} - {{ fish.get_category_display }}</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>Basic Information</h2>
+    </div>
+    <div class="card-body">
+        <div class="detail-grid">
+            <div class="detail-item">
+                <strong>Tag/Batch Number:</strong>
+                <span>{{ fish.tag_number }}</span>
+            </div>
+            <div class="detail-item">
+                <strong>Category:</strong>
+                <span>{{ fish.get_category_display }}</span>
+            </div>
+            <div class="detail-item">
+                <strong>Species:</strong>
+                <span>{{ fish.species }}</span>
+            </div>
+            <div class="detail-item">
+                <strong>Purpose:</strong>
+                <span>{{ fish.purpose|default:"Not specified" }}</span>
+            </div>
+            <div class="detail-item">
+                <strong>Quantity:</strong>
+                <span>{{ fish.quantity }} fish</span>
+            </div>
+            <div class="detail-item">
+                <strong>Average Weight:</strong>
+                <span>{{ fish.average_weight }} kg</span>
+            </div>
+            <div class="detail-item">
+                <strong>Total Weight:</strong>
+                <span>{{ fish.total_weight|floatformat:2 }} kg</span>
+            </div>
+            <div class="detail-item">
+                <strong>Tank/Pond:</strong>
+                <span>{{ fish.tank_pond_number }}</span>
+            </div>
+            <div class="detail-item">
+                <strong>Water Type:</strong>
+                <span>{{ fish.get_water_type_display }}</span>
+            </div>
+            <div class="detail-item">
+                <strong>Status:</strong>
+                <span class="badge badge-{{ fish.status }}">{{ fish.get_status_display }}</span>
+            </div>
+            <div class="detail-item">
+                <strong>Age:</strong>
+                <span>{{ fish.age_in_months }} months</span>
+            </div>
+            <div class="detail-item">
+                <strong>Stocking Date:</strong>
+                <span>{{ fish.date_of_stocking }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <h2>Water Quality</h2>
+    </div>
+    <div class="card-body">
+        <div class="detail-grid">
+            <div class="detail-item">
+                <strong>Water Temperature:</strong>
+                <span>{{ fish.water_temperature|default:"Not recorded" }} °C</span>
+            </div>
+            <div class="detail-item">
+                <strong>pH Level:</strong>
+                <span>{{ fish.ph_level|default:"Not recorded" }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <h2>Acquisition Information</h2>
+    </div>
+    <div class="card-body">
+        <div class="detail-grid">
+            <div class="detail-item">
+                <strong>Source:</strong>
+                <span>{{ fish.source }}</span>
+            </div>
+            <div class="detail-item">
+                <strong>Acquisition Date:</strong>
+                <span>{{ fish.acquisition_date }}</span>
+            </div>
+            <div class="detail-item">
+                <strong>Acquisition Cost:</strong>
+                <span>${{ fish.acquisition_cost }}</span>
+            </div>
+        </div>
+        {% if fish.notes %}
+        <div style="margin-top: 1rem;">
+            <strong>Notes:</strong>
+            <p>{{ fish.notes }}</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <h2>Production Records</h2>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Quantity</th>
+                    <th>Weight</th>
+                    <th>Date</th>
+                    <th>Quality</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for prod in productions %}
+                <tr>
+                    <td>{{ prod.get_production_type_display }}</td>
+                    <td>{{ prod.quantity }}</td>
+                    <td>{{ prod.weight }} kg</td>
+                    <td>{{ prod.production_date }}</td>
+                    <td>{{ prod.quality_grade|default:"N/A" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center;">No production records yet</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <h2>Sales Records</h2>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Buyer</th>
+                    <th>Quantity</th>
+                    <th>Weight</th>
+                    <th>Price/kg</th>
+                    <th>Total</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sale in sales %}
+                <tr>
+                    <td>{{ sale.buyer_name }}</td>
+                    <td>{{ sale.quantity }}</td>
+                    <td>{{ sale.weight }} kg</td>
+                    <td>${{ sale.price_per_kg }}</td>
+                    <td>${{ sale.total_amount }}</td>
+                    <td>{{ sale.sale_date }}</td>
+                    <td><span class="badge badge-{{ sale.payment_status }}">{{ sale.get_payment_status_display }}</span></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center;">No sales records yet</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div style="margin-top: 2rem;">
+    <a href="{% url 'aquatic:fish_list' %}" class="btn btn-secondary">← Back to Fish List</a>
+</div>
+{% endblock %}

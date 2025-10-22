@@ -1,0 +1,75 @@
+{% extends 'livestock/base.html' %}
+
+{% block title %}Production Detail - PastroFarm{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>📦 Production Record Details</h2>
+    <div>
+        <a href="{% url 'livestock:production_list' %}" class="btn btn-secondary">← Back to List</a>
+        <a href="/admin/livestock/production/{{ production.pk }}/change/" class="btn btn-primary">Edit</a>
+    </div>
+</div>
+
+<!-- Production Details -->
+<div class="card">
+    <div class="card-header">Production Information</div>
+    <div class="detail-grid">
+        <div class="detail-item">
+            <label>Animal</label>
+            <value>
+                <a href="{% url 'livestock:animal_detail' production.animal.pk %}">{{ production.animal.tag_number }}</a>
+            </value>
+        </div>
+        <div class="detail-item">
+            <label>Animal Category</label>
+            <value>{{ production.animal.get_category_display }}</value>
+        </div>
+        <div class="detail-item">
+            <label>Production Type</label>
+            <value>{{ production.get_production_type_display }}</value>
+        </div>
+        <div class="detail-item">
+            <label>Quantity</label>
+            <value>{{ production.quantity }} {{ production.unit }}</value>
+        </div>
+        <div class="detail-item">
+            <label>Production Date</label>
+            <value>{{ production.production_date|date:"M d, Y" }}</value>
+        </div>
+        <div class="detail-item">
+            <label>Quality Grade</label>
+            <value>{{ production.quality_grade|default:"N/A" }}</value>
+        </div>
+    </div>
+</div>
+
+<!-- Notes -->
+{% if production.notes %}
+<div class="card">
+    <div class="card-header">Notes</div>
+    <div class="detail-item">
+        <value>{{ production.notes|linebreaks }}</value>
+    </div>
+</div>
+{% endif %}
+
+<!-- Record Keeping -->
+<div class="card">
+    <div class="card-header">Record Information</div>
+    <div class="detail-grid">
+        <div class="detail-item">
+            <label>Recorded By</label>
+            <value>{{ production.recorded_by|default:"N/A" }}</value>
+        </div>
+        <div class="detail-item">
+            <label>Created At</label>
+            <value>{{ production.created_at|date:"M d, Y H:i" }}</value>
+        </div>
+        <div class="detail-item">
+            <label>Last Updated</label>
+            <value>{{ production.updated_at|date:"M d, Y H:i" }}</value>
+        </div>
+    </div>
+</div>
+{% endblock %}

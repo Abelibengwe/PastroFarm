@@ -1,0 +1,155 @@
+{% extends 'livestock/base.html' %}
+{% load static %}
+
+{% block title %}Aquatic Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🐟 Aquatic Dashboard</h1>
+    <p>Overview of your fish farming operations</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon" style="background-color: #0891b2;">🐟</div>
+        <div class="stat-content">
+            <div class="stat-number">{{ total_fish_quantity }}</div>
+            <div class="stat-label">Total Fish</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background-color: #0891b2;">📦</div>
+        <div class="stat-content">
+            <div class="stat-number">{{ total_fish }}</div>
+            <div class="stat-label">Active Batches</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background-color: #0891b2;">⚖️</div>
+        <div class="stat-content">
+            <div class="stat-number">{{ total_weight|floatformat:1 }}</div>
+            <div class="stat-label">Total Weight (kg)</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background-color: #0891b2;">💰</div>
+        <div class="stat-content">
+            <div class="stat-number">${{ total_sales|floatformat:2 }}</div>
+            <div class="stat-label">Total Sales</div>
+        </div>
+    </div>
+</div>
+
+<div class="row" style="margin-top: 2rem;">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3>Fish by Category</h3>
+            </div>
+            <div class="card-body">
+                <div style="padding: 1rem;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>🐟 Tilapia</span>
+                        <strong>{{ total_tilapia }}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>🐡 Catfish</span>
+                        <strong>{{ total_catfish }}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>🎏 Carp</span>
+                        <strong>{{ total_carp }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3>Quick Links</h3>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'aquatic:fish_list' %}" class="btn btn-primary" style="width: 100%; margin-bottom: 0.5rem; background-color: #0891b2;">View All Fish</a>
+                <a href="{% url 'aquatic:fish_list' %}?category=tilapia" class="btn btn-secondary" style="width: 100%; margin-bottom: 0.5rem;">Tilapia</a>
+                <a href="{% url 'aquatic:fish_list' %}?category=catfish" class="btn btn-secondary" style="width: 100%; margin-bottom: 0.5rem;">Catfish</a>
+                <a href="{% url 'aquatic:fish_list' %}?category=carp" class="btn btn-secondary" style="width: 100%;">Carp</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <h3>Recent Production</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Fish Batch</th>
+                    <th>Type</th>
+                    <th>Quantity</th>
+                    <th>Weight</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for prod in recent_productions %}
+                <tr>
+                    <td>{{ prod.fish.tag_number }}</td>
+                    <td>{{ prod.get_production_type_display }}</td>
+                    <td>{{ prod.quantity }}</td>
+                    <td>{{ prod.weight }} kg</td>
+                    <td>{{ prod.production_date }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center;">No production records yet</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <h3>Recent Sales</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Fish Batch</th>
+                    <th>Buyer</th>
+                    <th>Quantity</th>
+                    <th>Weight</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sale in recent_sales %}
+                <tr>
+                    <td>{{ sale.fish.tag_number }}</td>
+                    <td>{{ sale.buyer_name }}</td>
+                    <td>{{ sale.quantity }}</td>
+                    <td>{{ sale.weight }} kg</td>
+                    <td>${{ sale.total_amount }}</td>
+                    <td>{{ sale.sale_date }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center;">No sales records yet</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

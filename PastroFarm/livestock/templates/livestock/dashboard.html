@@ -1,0 +1,397 @@
+{% extends 'livestock/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - PastroFarm{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chart-container {
+        position: relative;
+        height: 350px;
+        margin: 1rem 0;
+    }
+    .charts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    /* Summary Cards Styling */
+    .summary-card {
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .summary-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    }
+    
+    .summary-content {
+        padding: 1rem 0;
+    }
+    
+    .summary-item {
+        display: flex;
+        align-items: center;
+        padding: 1rem;
+        border-bottom: 1px solid #e9ecef;
+        transition: background-color 0.3s;
+    }
+    
+    .summary-item:last-of-type {
+        border-bottom: none;
+    }
+    
+    .summary-item:hover {
+        background-color: #f8f9fa;
+    }
+    
+    .summary-icon {
+        font-size: 2.5rem;
+        margin-right: 1rem;
+    }
+    
+    .summary-details {
+        flex: 1;
+    }
+    
+    .summary-number {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #2c5f2d;
+    }
+    
+    .summary-label {
+        font-size: 1rem;
+        color: #6c757d;
+    }
+    
+    .summary-total {
+        margin-top: 1rem;
+        padding: 1rem;
+        background: linear-gradient(135deg, #2c5f2d 0%, #4a9d4f 100%);
+        color: white;
+        border-radius: 5px;
+        text-align: center;
+        font-size: 1.2rem;
+    }
+    
+    /* Large Summary Items for Production and Sales */
+    .summary-item-large {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        text-align: center;
+    }
+    
+    .summary-icon-large {
+        font-size: 4rem;
+        margin-right: 1.5rem;
+    }
+    
+    .summary-details-large {
+        flex: 1;
+    }
+    
+    .summary-number-large {
+        font-size: 3rem;
+        font-weight: bold;
+        color: #2c5f2d;
+        line-height: 1;
+    }
+    
+    @media (max-width: 768px) {
+        .charts-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .summary-icon {
+            font-size: 2rem;
+        }
+        
+        .summary-number {
+            font-size: 1.5rem;
+        }
+        
+        .summary-icon-large {
+            font-size: 3rem;
+        }
+        
+        .summary-number-large {
+            font-size: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2 data-translate="Dashboard">📊 Dashboard</h2>
+    <a href="/admin/" class="btn btn-primary" data-translate="Admin Panel">Admin Panel</a>
+</div>
+
+<!-- Statistics Cards -->
+<div class="stats-grid">
+    <!-- Animals Summary Card -->
+    <div class="card summary-card">
+        <div class="card-header"><span data-translate="Livestock Summary">🐮 Livestock Summary</span></div>
+        <div class="summary-content">
+            <div class="summary-item">
+                <div class="summary-icon">🐄</div>
+                <div class="summary-details">
+                    <div class="summary-number">{{ total_cows }}</div>
+                    <div class="summary-label" data-translate="Cows">Cows</div>
+                </div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-icon">🐑</div>
+                <div class="summary-details">
+                    <div class="summary-number">{{ total_sheep }}</div>
+                    <div class="summary-label" data-translate="Sheep">Sheep</div>
+                </div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-icon">🐐</div>
+                <div class="summary-details">
+                    <div class="summary-number">{{ total_goats }}</div>
+                    <div class="summary-label" data-translate="Goats">Goats</div>
+                </div>
+            </div>
+            <div class="summary-total">
+                <strong data-translate="Total Animals:">Total Animals:</strong> {{ total_animals }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Production Summary Card -->
+    <div class="card summary-card">
+        <div class="card-header"><span data-translate="Production Summary">📦 Production Summary</span></div>
+        <div class="summary-content">
+            <div class="summary-item-large">
+                <div class="summary-icon-large">📦</div>
+                <div class="summary-details-large">
+                    <div class="summary-number-large">{{ total_production }}</div>
+                    <div class="summary-label" data-translate="Total Production Records">Total Production Records</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sales Summary Card -->
+    <div class="card summary-card">
+        <div class="card-header"><span data-translate="Sales Summary">💰 Sales Summary</span></div>
+        <div class="summary-content">
+            <div class="summary-item-large">
+                <div class="summary-icon-large">💰</div>
+                <div class="summary-details-large">
+                    <div class="summary-number-large">{{ total_sales }}</div>
+                    <div class="summary-label" data-translate="Completed Sales">Completed Sales</div>
+                </div>
+            </div>
+            <div class="summary-item-large" style="margin-top: 1rem; border-top: 2px solid #e9ecef; padding-top: 1rem;">
+                <div class="summary-icon-large">💵</div>
+                <div class="summary-details-large">
+                    <div class="summary-number-large">${{ total_revenue|floatformat:2 }}</div>
+                    <div class="summary-label" data-translate="Total Revenue">Total Revenue</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="charts-grid">
+    <!-- Animal Distribution Pie Chart -->
+    <div class="card">
+        <div class="chart-container">
+            <canvas id="animalPieChart" 
+                    data-cows="{{ total_cows }}" 
+                    data-sheep="{{ total_sheep }}" 
+                    data-goats="{{ total_goats }}">
+            </canvas>
+        </div>
+    </div>
+
+    <!-- Production Distribution Pie Chart -->
+    <div class="card">
+        <div class="chart-container">
+            <canvas id="productionPieChart"
+                    data-labels='{{ production_labels_json|safe }}'
+                    data-data='{{ production_counts_json|safe }}'>
+            </canvas>
+        </div>
+    </div>
+</div>
+
+<div class="charts-grid">
+    <!-- Monthly Sales Bar Chart -->
+    <div class="card">
+        <div class="chart-container">
+            <canvas id="salesBarChart"
+                    data-labels='{{ month_labels_json|safe }}'
+                    data-data='{{ monthly_sales_json|safe }}'>
+            </canvas>
+        </div>
+    </div>
+
+    <!-- Monthly Revenue Bar Chart -->
+    <div class="card">
+        <div class="chart-container">
+            <canvas id="revenueBarChart"
+                    data-labels='{{ month_labels_json|safe }}'
+                    data-data='{{ monthly_revenue_json|safe }}'>
+            </canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Animal Status Distribution -->
+<div class="card" style="max-width: 600px; margin: 0 auto 2rem;">
+    <div class="chart-container">
+        <canvas id="statusPieChart"
+                data-labels='{{ status_labels_json|safe }}'
+                data-data='{{ status_counts_json|safe }}'>
+        </canvas>
+    </div>
+</div>
+
+<!-- Recent Animals -->
+<div class="card">
+    <div class="card-header"><span>🐮 <span data-translate="Animals">Animals</span></span></div>
+    {% if recent_animals %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-translate="Tag Number">Tag Number</th>
+                        <th data-translate="Name">Name</th>
+                        <th data-translate="Category">Category</th>
+                        <th data-translate="Breed">Breed</th>
+                        <th data-translate="Gender">Gender</th>
+                        <th data-translate="Status">Status</th>
+                        <th data-translate="Action">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for animal in recent_animals %}
+                    <tr>
+                        <td>{{ animal.tag_number }}</td>
+                        <td>{{ animal.name|default:"N/A" }}</td>
+                        <td>
+                            {% if animal.category == 'cow' %}🐄{% elif animal.category == 'sheep' %}🐑{% else %}🐐{% endif %}
+                            {{ animal.get_category_display }}
+                        </td>
+                        <td>{{ animal.breed }}</td>
+                        <td>{{ animal.get_gender_display }}</td>
+                        <td>
+                            <span class="badge badge-{% if animal.status == 'active' %}success{% elif animal.status == 'sold' %}info{% else %}danger{% endif %}">
+                                {{ animal.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'livestock:animal_detail' animal.pk %}" class="btn btn-small btn-primary" data-translate="View">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p data-translate="No animals found">No animals registered yet.</p>
+    {% endif %}
+    <div style="margin-top: 1rem;">
+        <a href="{% url 'livestock:animal_list' %}" class="btn btn-secondary"><span data-translate="View">View</span> <span data-translate="Animals">Animals</span></a>
+    </div>
+</div>
+
+<!-- Recent Production -->
+<div class="card">
+    <div class="card-header"><span>📦 <span data-translate="Production">Production</span></span></div>
+    {% if recent_production %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-translate="Animal">Animal</th>
+                        <th data-translate="Production Type">Type</th>
+                        <th data-translate="Quantity">Quantity</th>
+                        <th data-translate="Date">Date</th>
+                        <th data-translate="Action">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prod in recent_production %}
+                    <tr>
+                        <td>{{ prod.animal.tag_number }}</td>
+                        <td>{{ prod.get_production_type_display }}</td>
+                        <td>{{ prod.quantity }} {{ prod.unit }}</td>
+                        <td>{{ prod.production_date|date:"M d, Y" }}</td>
+                        <td>
+                            <a href="{% url 'livestock:production_detail' prod.pk %}" class="btn btn-small btn-primary" data-translate="View">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p data-translate="No production records">No production records yet.</p>
+    {% endif %}
+    <div style="margin-top: 1rem;">
+        <a href="{% url 'livestock:production_list' %}" class="btn btn-secondary"><span data-translate="View">View</span> <span data-translate="Production">Production</span></a>
+    </div>
+</div>
+
+<!-- Recent Sales -->
+<div class="card">
+    <div class="card-header"><span>💰 <span data-translate="Sales">Sales</span></span></div>
+    {% if recent_sales %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-translate="Animal">Animal</th>
+                        <th data-translate="Buyer">Buyer</th>
+                        <th data-translate="Price">Price</th>
+                        <th data-translate="Date">Date</th>
+                        <th data-translate="Status">Status</th>
+                        <th data-translate="Action">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sale in recent_sales %}
+                    <tr>
+                        <td>{{ sale.animal.tag_number }}</td>
+                        <td>{{ sale.buyer_name }}</td>
+                        <td>${{ sale.sale_price }}</td>
+                        <td>{{ sale.sale_date|date:"M d, Y" }}</td>
+                        <td>
+                            <span class="badge badge-{% if sale.status == 'completed' %}success{% elif sale.status == 'pending' %}warning{% else %}danger{% endif %}">
+                                {{ sale.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'livestock:sale_detail' sale.pk %}" class="btn btn-small btn-primary" data-translate="View">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p data-translate="No sales records">No sales yet.</p>
+    {% endif %}
+    <div style="margin-top: 1rem;">
+        <a href="{% url 'livestock:sale_list' %}" class="btn btn-secondary"><span data-translate="View">View</span> <span data-translate="Sales">Sales</span></a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<!-- Custom Charts Script -->
+<script src="{% static 'js/charts.js' %}"></script>
+{% endblock %}

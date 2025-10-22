@@ -1,0 +1,237 @@
+{% extends 'livestock/base.html' %}
+{% load static %}
+
+{% block title %}Animals - PastroFarm{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Category-specific background images */
+    .animal-list-container {
+        position: relative;
+        min-height: calc(100vh - 200px);
+    }
+    
+    .animal-list-container::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100vw;
+        height: 100vh;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        opacity: 0.35;  /* Increased from 0.15 to 0.35 for better visibility */
+        z-index: -1;
+        pointer-events: none;
+        filter: brightness(1.1) contrast(1.1);  /* Enhance image clarity */
+    }
+    
+    {% if selected_category == 'cow' %}
+    .animal-list-container::before {
+        background-image: url("{% static 'images/cattles/cow.webp' %}");
+    }
+    {% elif selected_category == 'sheep' %}
+    .animal-list-container::before {
+        background-image: url("{% static 'images/cattles/sheep.jpg' %}");
+    }
+    {% elif selected_category == 'goat' %}
+    .animal-list-container::before {
+        background-image: url("{% static 'images/cattles/goat.jpg' %}");
+    }
+    {% endif %}
+    
+    /* Ensure content is readable over background */
+    .card {
+        background: rgba(255, 255, 255, 0.92);  /* Slightly more transparent to show background */
+        backdrop-filter: blur(3px);  /* Reduced blur for cleaner look */
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+    
+    .page-header {
+        background: rgba(255, 255, 255, 0.88);  /* More transparent */
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+    }
+    
+    /* Make table rows more transparent to show background */
+    table tbody tr {
+        background: rgba(255, 255, 255, 0.85);
+    }
+    
+    table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.95);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="animal-list-container">
+<div class="page-header">
+    {% if selected_subcategory == 'dairy' and selected_category == 'cow' %}
+        <h2 data-translate="Dairy Cows">🥛 Dairy Cows</h2>
+        <a href="{% url 'livestock:animal_create' %}?category=cow&purpose=dairy" class="btn btn-primary">
+            <span data-translate="Register New Dairy Cow">➕ Register New Dairy Cow</span>
+        </a>
+    {% elif selected_subcategory == 'beef' %}
+        <h2 data-translate="Beef Cows">🥩 Beef Cows</h2>
+        <a href="{% url 'livestock:animal_create' %}?category=cow&purpose=beef" class="btn btn-primary">
+            <span data-translate="Register New Beef Cow">➕ Register New Beef Cow</span>
+        </a>
+    {% elif selected_subcategory == 'dairy' and selected_category == 'goat' %}
+        <h2 data-translate="Dairy Goats">🥛 Dairy Goats</h2>
+        <a href="{% url 'livestock:animal_create' %}?category=goat&purpose=dairy" class="btn btn-primary">
+            <span data-translate="Register New Dairy Goat">➕ Register New Dairy Goat</span>
+        </a>
+    {% elif selected_subcategory == 'meat' %}
+        <h2 data-translate="Meat Goats">🥩 Meat Goats</h2>
+        <a href="{% url 'livestock:animal_create' %}?category=goat&purpose=meat" class="btn btn-primary">
+            <span data-translate="Register New Meat Goat">➕ Register New Meat Goat</span>
+        </a>
+    {% elif selected_subcategory == 'fiber' %}
+        <h2 data-translate="Fiber Goats">🧶 Fiber Goats</h2>
+        <a href="{% url 'livestock:animal_create' %}?category=goat&purpose=fiber" class="btn btn-primary">
+            <span data-translate="Register New Fiber Goat">➕ Register New Fiber Goat</span>
+        </a>
+    {% elif selected_subcategory == 'wool' %}
+        <h2 data-translate="Wool Sheep">🧶 Wool Sheep</h2>
+        <a href="{% url 'livestock:animal_create' %}?category=sheep&purpose=wool" class="btn btn-primary">
+            <span data-translate="Register New Wool Sheep">➕ Register New Wool Sheep</span>
+        </a>
+    {% elif selected_subcategory == 'meat' and selected_category == 'sheep' %}
+        <h2 data-translate="Meat Sheep">🥩 Meat Sheep</h2>
+        <a href="{% url 'livestock:animal_create' %}?category=sheep&purpose=meat" class="btn btn-primary">
+            <span data-translate="Register New Meat Sheep">➕ Register New Meat Sheep</span>
+        </a>
+    {% elif selected_category == 'cow' %}
+        <h2 data-translate="Cows">🐄 Cows</h2>
+        <a href="{% url 'livestock:animal_create' %}?category=cow" class="btn btn-primary">
+            <span data-translate="Register New Cow">➕ Register New Cow</span>
+        </a>
+    {% elif selected_category == 'sheep' %}
+        <h2 data-translate="Sheep">🐑 Sheep</h2>
+        <a href="{% url 'livestock:animal_create' %}?category=sheep" class="btn btn-primary">
+            <span data-translate="Register New Sheep">➕ Register New Sheep</span>
+        </a>
+    {% elif selected_category == 'goat' %}
+        <h2 data-translate="Goats">🐐 Goats</h2>
+        <a href="{% url 'livestock:animal_create' %}?category=goat" class="btn btn-primary">
+            <span data-translate="Register New Goat">➕ Register New Goat</span>
+        </a>
+    {% else %}
+        <h2 data-translate="Animals">🐮 Animals</h2>
+        <a href="{% url 'livestock:animal_create' %}" class="btn btn-primary">
+            <span data-translate="Register New Animal">➕ Register New Animal</span>
+        </a>
+    {% endif %}
+</div>
+
+<!-- Filters -->
+<div class="card">
+    <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: end;">
+        <div class="form-group" style="margin-bottom: 0;">
+            <label data-translate="Category">Category</label>
+            <select name="category" class="form-control">
+                {% if selected_category == 'cow' %}
+                    <!-- Show only cow types when cow is selected -->
+                    <option value="cow" {% if not selected_subcategory %}selected{% endif %} data-translate="All Cows">All Cows</option>
+                    <option value="dairy" {% if selected_subcategory == 'dairy' %}selected{% endif %} data-translate="Dairy Cow">🥛 Dairy Cow</option>
+                    <option value="beef" {% if selected_subcategory == 'beef' %}selected{% endif %} data-translate="Beef Cow">🥩 Beef Cow</option>
+                {% elif selected_category == 'goat' %}
+                    <!-- Show only goat types when goat is selected -->
+                    <option value="goat" {% if not selected_subcategory %}selected{% endif %} data-translate="All Goats">All Goats</option>
+                    <option value="dairy" {% if selected_subcategory == 'dairy' %}selected{% endif %} data-translate="Dairy Goat">🥛 Dairy Goat</option>
+                    <option value="goat_meat" {% if selected_subcategory == 'meat' %}selected{% endif %} data-translate="Meat Goat">🥩 Meat Goat</option>
+                    <option value="fiber" {% if selected_subcategory == 'fiber' %}selected{% endif %} data-translate="Fiber Goat">🧶 Fiber Goat</option>
+                {% elif selected_category == 'sheep' %}
+                    <!-- Show only sheep types when sheep is selected -->
+                    <option value="sheep" {% if not selected_subcategory %}selected{% endif %} data-translate="All Sheep">All Sheep</option>
+                    <option value="wool" {% if selected_subcategory == 'wool' %}selected{% endif %} data-translate="Wool Sheep">🧶 Wool Sheep</option>
+                    <option value="sheep_meat" {% if selected_subcategory == 'meat' %}selected{% endif %} data-translate="Meat Sheep">🥩 Meat Sheep</option>
+                {% else %}
+                    <!-- Show main categories -->
+                    <option value="" data-translate="All Categories">All Categories</option>
+                    <option value="cow" {% if selected_category == 'cow' %}selected{% endif %} data-translate="Cow">Cow</option>
+                    <option value="sheep" {% if selected_category == 'sheep' %}selected{% endif %} data-translate="Sheep">Sheep</option>
+                    <option value="goat" {% if selected_category == 'goat' %}selected{% endif %} data-translate="Goat">Goat</option>
+                {% endif %}
+            </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label data-translate="Status">Status</label>
+            <select name="status" class="form-control">
+                <option value="" data-translate="All Status">All Status</option>
+                <option value="active" {% if selected_status == 'active' %}selected{% endif %} data-translate="Active">Active</option>
+                <option value="sold" {% if selected_status == 'sold' %}selected{% endif %} data-translate="Sold">Sold</option>
+                <option value="deceased" {% if selected_status == 'deceased' %}selected{% endif %} data-translate="Deceased">Deceased</option>
+                <option value="transferred" {% if selected_status == 'transferred' %}selected{% endif %} data-translate="Transferred">Transferred</option>
+            </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label data-translate="Search">Search</label>
+            <input type="text" name="search" class="form-control" placeholder="Tag, name or breed" value="{{ request.GET.search }}">
+        </div>
+        <button type="submit" class="btn btn-primary" data-translate="Filter">Filter</button>
+        <a href="{% url 'livestock:animal_list' %}" class="btn btn-secondary" data-translate="Reset">Reset</a>
+    </form>
+</div>
+
+<!-- Animals List -->
+<div class="card">
+    <div class="card-header"><span data-translate="Total Animals:">Total Animals:</span> {{ animals.count }}</div>
+    {% if animals %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-translate="Tag Number">Tag Number</th>
+                        <th data-translate="Name">Name</th>
+                        <th data-translate="Category">Category</th>
+                        <th data-translate="Breed">Breed</th>
+                        <th data-translate="Gender">Gender</th>
+                        <th data-translate="Age">Age</th>
+                        <th data-translate="Weight">Weight</th>
+                        <th data-translate="Status">Status</th>
+                        <th data-translate="Registered">Registered</th>
+                        <th data-translate="Action">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for animal in animals %}
+                    <tr>
+                        <td><strong>{{ animal.tag_number }}</strong></td>
+                        <td>{{ animal.name|default:"N/A" }}</td>
+                        <td>
+                            {% if animal.category == 'cow' %}🐄{% elif animal.category == 'sheep' %}🐑{% else %}🐐{% endif %}
+                            {{ animal.get_category_display }}
+                        </td>
+                        <td>{{ animal.breed }}</td>
+                        <td>{{ animal.get_gender_display }}</td>
+                        <td>{{ animal.age }} <span data-translate="years">years</span></td>
+                        <td>{{ animal.weight }} <span data-translate="kg">kg</span></td>
+                        <td>
+                            <span class="badge badge-{% if animal.status == 'active' %}success{% elif animal.status == 'sold' %}info{% else %}danger{% endif %}">
+                                {{ animal.get_status_display }}
+                            </span>
+                        </td>
+                        <td>{{ animal.registration_date|date:"M d, Y" }}</td>
+                        <td>
+                            <a href="{% url 'livestock:animal_detail' animal.pk %}" class="btn btn-small btn-primary" data-translate="View">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p data-translate="No animals found">No animals found.</p>
+    {% endif %}
+</div>
+</div> <!-- Close animal-list-container -->
+{% endblock %}

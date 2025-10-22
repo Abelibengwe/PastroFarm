@@ -1,0 +1,84 @@
+{% extends 'livestock/base.html' %}
+{% load static %}
+
+{% block title %}Fish List - Aquatic Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🐟 Fish Management</h1>
+    <p>Manage your aquatic farm - fish tracking, water quality, and harvest records</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+            <h2>Fish List</h2>
+            <div>
+                <select onchange="window.location.href='?category=' + this.value" class="form-control" style="display: inline-block; width: auto; margin-right: 10px;">
+                    <option value="">All Fish Types</option>
+                    <option value="tilapia" {% if selected_category == 'tilapia' %}selected{% endif %}>Tilapia</option>
+                    <option value="catfish" {% if selected_category == 'catfish' %}selected{% endif %}>Catfish</option>
+                    <option value="carp" {% if selected_category == 'carp' %}selected{% endif %}>Carp</option>
+                    <option value="trout" {% if selected_category == 'trout' %}selected{% endif %}>Trout</option>
+                    <option value="salmon" {% if selected_category == 'salmon' %}selected{% endif %}>Salmon</option>
+                    <option value="bass" {% if selected_category == 'bass' %}selected{% endif %}>Bass</option>
+                    <option value="other" {% if selected_category == 'other' %}selected{% endif %}>Other</option>
+                </select>
+                <select onchange="window.location.href='?status=' + this.value" class="form-control" style="display: inline-block; width: auto;">
+                    <option value="">All Status</option>
+                    <option value="active" {% if selected_status == 'active' %}selected{% endif %}>Active</option>
+                    <option value="sold" {% if selected_status == 'sold' %}selected{% endif %}>Sold</option>
+                    <option value="harvested" {% if selected_status == 'harvested' %}selected{% endif %}>Harvested</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Tag/Batch Number</th>
+                    <th>Category</th>
+                    <th>Species</th>
+                    <th>Quantity</th>
+                    <th>Avg Weight</th>
+                    <th>Total Weight</th>
+                    <th>Tank/Pond</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fish in fish_list %}
+                <tr>
+                    <td>{{ fish.tag_number }}</td>
+                    <td>{{ fish.get_category_display }}</td>
+                    <td>{{ fish.species }}</td>
+                    <td>{{ fish.quantity }}</td>
+                    <td>{{ fish.average_weight }} kg</td>
+                    <td>{{ fish.total_weight|floatformat:2 }} kg</td>
+                    <td>{{ fish.tank_pond_number }}</td>
+                    <td>
+                        <span class="badge badge-{{ fish.status }}">{{ fish.get_status_display }}</span>
+                    </td>
+                    <td>
+                        <a href="{% url 'aquatic:fish_detail' fish.pk %}" class="btn btn-sm btn-info">View</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" style="text-align: center;">No fish records found. Start by adding your first batch!</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div style="margin-top: 2rem; text-align: center;">
+    <p style="color: #6c757d;">
+        <strong>Total Records:</strong> {{ fish_list.count }}
+    </p>
+</div>
+{% endblock %}

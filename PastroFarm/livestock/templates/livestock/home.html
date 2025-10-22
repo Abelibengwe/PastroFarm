@@ -1,0 +1,322 @@
+{% extends 'livestock/base.html' %}
+{% load static %}
+
+{% block title %}Welcome to PastroFarm{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #2c5f2d 0%, #4a9d4f 100%);
+        color: white;
+        padding: 4rem 2rem;
+        text-align: center;
+        border-radius: 10px;
+        margin-bottom: 3rem;
+    }
+    
+    .hero-section h1 {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+    
+    .hero-section p {
+        font-size: 1.3rem;
+        margin-bottom: 2rem;
+    }
+    
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2rem;
+        margin: 3rem 0;
+    }
+    
+    .feature-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        text-align: center;
+        transition: transform 0.3s;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-10px);
+    }
+    
+    .feature-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+    }
+    
+    .feature-card h3 {
+        color: #2c5f2d;
+        margin-bottom: 1rem;
+    }
+    
+    .cta-section {
+        background: #f8f9fa;
+        padding: 3rem;
+        border-radius: 10px;
+        text-align: center;
+        margin: 3rem 0;
+    }
+    
+    .cta-section h2 {
+        color: #2c5f2d;
+        margin-bottom: 1rem;
+    }
+    
+    .btn-large {
+        padding: 1rem 3rem;
+        font-size: 1.2rem;
+        margin: 0.5rem;
+    }
+    
+    .stats-showcase {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 2rem;
+        margin: 3rem 0;
+        text-align: center;
+    }
+    
+    .stat-showcase {
+        padding: 2rem;
+    }
+    
+    .stat-showcase .number {
+        font-size: 3rem;
+        font-weight: bold;
+        color: #2c5f2d;
+    }
+    
+    .stat-showcase .label {
+        font-size: 1.1rem;
+        color: #6c757d;
+        margin-top: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <h1 data-translate="Welcome to PastroFarm">🌾 Welcome to PastroFarm</h1>
+    <p data-translate="Comprehensive Farm Management System">Comprehensive Farm Management System</p>
+    <p style="font-size: 1.1rem; opacity: 0.9;" data-translate="Manage your animals, birds, and fish with ease. Track production, sales, and farm operations all in one place.">
+        Manage your animals, birds, and fish with ease. Track production, sales, and farm operations all in one place.
+    </p>
+    {% if user.is_authenticated %}
+        {% if user.profile.is_admin %}
+            <a href="{% url 'livestock:dashboard' %}" class="btn btn-primary btn-large" data-translate="Go to Admin Dashboard">Go to Admin Dashboard</a>
+        {% else %}
+            <a href="{% url 'livestock:vendor_dashboard' %}" class="btn btn-primary btn-large" data-translate="Go to Vendor Dashboard">Go to Vendor Dashboard</a>
+        {% endif %}
+    {% else %}
+        <a href="{% url 'login' %}" class="btn btn-primary btn-large" data-translate="Login">Login</a>
+        <a href="/admin/" class="btn btn-secondary btn-large" data-translate="Admin Panel">Admin Panel</a>
+    {% endif %}
+</div>
+
+<!-- Three Main Applications Section -->
+<h2 style="text-align: center; color: #2c5f2d; margin: 3rem 0 2rem;" data-translate="Our Farm Management Applications">Our Farm Management Applications</h2>
+<div class="features-grid">
+    <div class="feature-card" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9f5ea 100%);">
+        <div class="feature-icon">🐄</div>
+        <h3 style="color: #2c5f2d;" data-translate="Livestock Management">Livestock Management</h3>
+        <p data-translate="Comprehensive management system for cattle, sheep, and goats. Track animals by category and purpose (dairy cows, beef cows, wool sheep, meat sheep, dairy goats, meat goats, and fiber goats).">
+            Comprehensive management system for <strong>cattle, sheep, and goats</strong>. Track animals by category and purpose (dairy cows, beef cows, wool sheep, meat sheep, dairy goats, meat goats, and fiber goats).
+        </p>
+        <div style="margin-top: 1rem;">
+            <strong data-translate="Features:">Features:</strong>
+            <ul style="text-align: left; margin-top: 0.5rem;">
+                <li data-translate="Animal registration & tracking">Animal registration & tracking</li>
+                <li data-translate="Milk & wool production records">Milk & wool production records</li>
+                <li data-translate="Offspring management">Offspring management</li>
+                <li data-translate="Sales & revenue tracking">Sales & revenue tracking</li>
+            </ul>
+        </div>
+        {% if user.is_authenticated %}
+            <a href="{% url 'livestock:animal_list' %}" class="btn btn-primary" style="margin-top: 1rem;" data-translate="View Livestock">View Livestock</a>
+        {% endif %}
+    </div>
+    
+    <div class="feature-card" style="background: linear-gradient(135deg, #f8f9fa 0%, #fff4e6 100%);">
+        <div class="feature-icon">🐔</div>
+        <h3 style="color: #d97706;" data-translate="Poultry Management">Poultry Management</h3>
+        <p data-translate="Complete poultry management for chickens, ducks, turkeys, and geese. Track by purpose including layers (egg production), broilers (meat production), and dual-purpose birds.">
+            Complete poultry management for <strong>chickens, ducks, turkeys, and geese</strong>. Track by purpose including layers (egg production), broilers (meat production), and dual-purpose birds.
+        </p>
+        <div style="margin-top: 1rem;">
+            <strong data-translate="Features:">Features:</strong>
+            <ul style="text-align: left; margin-top: 0.5rem;">
+                <li data-translate="Bird registration & tracking">Bird registration & tracking</li>
+                <li data-translate="Egg production monitoring">Egg production monitoring</li>
+                <li data-translate="Feed & health tracking">Feed & health tracking</li>
+                <li data-translate="Sales management">Sales management</li>
+            </ul>
+        </div>
+        {% if user.is_authenticated %}
+            <a href="{% url 'poultry:bird_list' %}" class="btn btn-primary" style="margin-top: 1rem; background-color: #d97706;" data-translate="View Poultry">View Poultry</a>
+        {% endif %}
+    </div>
+    
+    <div class="feature-card" style="background: linear-gradient(135deg, #f8f9fa 0%, #e6f7ff 100%);">
+        <div class="feature-icon">🐟</div>
+        <h3 style="color: #0891b2;" data-translate="Aquatic Management">Aquatic Management</h3>
+        <p data-translate="Advanced aquaculture management for tilapia, catfish, carp, trout, salmon, and bass. Track by purpose including food production, breeding stock, fingerling production, and ornamental fish.">
+            Advanced aquaculture management for <strong>tilapia, catfish, carp, trout, salmon, and bass</strong>. Track by purpose including food production, breeding stock, fingerling production, and ornamental fish.
+        </p>
+        <div style="margin-top: 1rem;">
+            <strong data-translate="Features:">Features:</strong>
+            <ul style="text-align: left; margin-top: 0.5rem;">
+                <li data-translate="Fish batch tracking">Fish batch tracking</li>
+                <li data-translate="Water quality monitoring">Water quality monitoring</li>
+                <li data-translate="Harvest & fingerling records">Harvest & fingerling records</li>
+                <li data-translate="Sales & distribution">Sales & distribution</li>
+            </ul>
+        </div>
+        {% if user.is_authenticated %}
+            <a href="{% url 'aquatic:fish_list' %}" class="btn btn-primary" style="margin-top: 1rem; background-color: #0891b2;" data-translate="View Aquatic">View Aquatic</a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Farm Statistics -->
+<div class="card">
+    <div class="card-header" style="text-align: center; font-size: 1.5rem;" data-translate="Our Farm at a Glance">Our Farm at a Glance</div>
+    
+    <!-- Livestock Stats -->
+    <h3 style="text-align: center; color: #2c5f2d; margin: 2rem 0 1rem;">🐄 Livestock</h3>
+    <div class="stats-showcase">
+        <div class="stat-showcase">
+            <div class="number" style="color: #2c5f2d;">{{ total_animals }}</div>
+            <div class="label" data-translate="Total Livestock">Total Livestock</div>
+        </div>
+        <div class="stat-showcase">
+            <div class="number" style="color: #2c5f2d;">{{ total_cows }}</div>
+            <div class="label"><span data-translate="Cows">🐄 Cows</span></div>
+        </div>
+        <div class="stat-showcase">
+            <div class="number" style="color: #2c5f2d;">{{ total_sheep }}</div>
+            <div class="label"><span data-translate="Sheep">🐑 Sheep</span></div>
+        </div>
+        <div class="stat-showcase">
+            <div class="number" style="color: #2c5f2d;">{{ total_goats }}</div>
+            <div class="label"><span data-translate="Goats">🐐 Goats</span></div>
+        </div>
+    </div>
+    
+    <!-- Poultry Stats -->
+    <h3 style="text-align: center; color: #d97706; margin: 2rem 0 1rem;">🐔 Poultry</h3>
+    <div class="stats-showcase">
+        <div class="stat-showcase">
+            <div class="number" style="color: #d97706;">{{ total_birds }}</div>
+            <div class="label" data-translate="Total Birds">Total Birds</div>
+        </div>
+        <div class="stat-showcase">
+            <div class="number" style="color: #d97706;">{{ total_chickens }}</div>
+            <div class="label"><span data-translate="Chickens">🐓 Chickens</span></div>
+        </div>
+        <div class="stat-showcase">
+            <div class="number" style="color: #d97706;">{{ total_ducks }}</div>
+            <div class="label"><span data-translate="Ducks">🦆 Ducks</span></div>
+        </div>
+        <div class="stat-showcase">
+            <div class="number" style="color: #d97706;">{{ total_turkeys }}</div>
+            <div class="label"><span data-translate="Turkeys">🦃 Turkeys</span></div>
+        </div>
+    </div>
+    
+    <!-- Aquatic Stats -->
+    <h3 style="text-align: center; color: #0891b2; margin: 2rem 0 1rem;">🐟 Aquatic</h3>
+    <div class="stats-showcase">
+        <div class="stat-showcase">
+            <div class="number" style="color: #0891b2;">{{ total_fish_quantity }}</div>
+            <div class="label" data-translate="Total Fish">Total Fish</div>
+        </div>
+        <div class="stat-showcase">
+            <div class="number" style="color: #0891b2;">{{ total_fish_batches }}</div>
+            <div class="label"><span data-translate="Fish Batches">📦 Batches</span></div>
+        </div>
+        <div class="stat-showcase">
+            <div class="number" style="color: #0891b2;">{{ total_tilapia }}</div>
+            <div class="label"><span data-translate="Tilapia">🐟 Tilapia</span></div>
+        </div>
+        <div class="stat-showcase">
+            <div class="number" style="color: #0891b2;">{{ total_catfish }}</div>
+            <div class="label"><span data-translate="Catfish">🐡 Catfish</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<h2 style="text-align: center; color: #2c5f2d; margin: 3rem 0 2rem;" data-translate="System Features">System Features</h2>
+<div class="features-grid">
+    <div class="feature-card">
+        <div class="feature-icon">🐮</div>
+        <h3 data-translate="Animal Registration">Animal Registration</h3>
+        <p data-translate="Register and track all your livestock with detailed information including breed, age, weight, and health status.">Register and track all your livestock with detailed information including breed, age, weight, and health status.</p>
+    </div>
+    
+    <div class="feature-card">
+        <div class="feature-icon">📦</div>
+        <h3 data-translate="Production Tracking">Production Tracking</h3>
+        <p data-translate="Monitor milk production, wool yields, and offspring records with quality grading and date tracking.">Monitor milk production, wool yields, and offspring records with quality grading and date tracking.</p>
+    </div>
+    
+    <div class="feature-card">
+        <div class="feature-icon">💰</div>
+        <h3 data-translate="Sales Management">Sales Management</h3>
+        <p data-translate="Manage animal sales, buyer information, pricing, and payment status with automatic profit calculations.">Manage animal sales, buyer information, pricing, and payment status with automatic profit calculations.</p>
+    </div>
+    
+    <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3 data-translate="Visual Analytics">Visual Analytics</h3>
+        <p data-translate="Interactive charts and graphs showing livestock distribution, production trends, and sales performance.">Interactive charts and graphs showing livestock distribution, production trends, and sales performance.</p>
+    </div>
+    
+    <div class="feature-card">
+        <div class="feature-icon">🔍</div>
+        <h3 data-translate="Search & Filter">Search & Filter</h3>
+        <p data-translate="Easily find animals by tag number, breed, category, or status with powerful search and filter options.">Easily find animals by tag number, breed, category, or status with powerful search and filter options.</p>
+    </div>
+    
+    <div class="feature-card">
+        <div class="feature-icon">📱</div>
+        <h3 data-translate="Responsive Design">Responsive Design</h3>
+        <p data-translate="Access your farm data from any device - desktop, tablet, or smartphone with a fully responsive interface.">Access your farm data from any device - desktop, tablet, or smartphone with a fully responsive interface.</p>
+    </div>
+</div>
+
+<!-- Call to Action -->
+{% if not user.is_authenticated %}
+<div class="cta-section">
+    <h2 data-translate="Ready to Get Started?">Ready to Get Started?</h2>
+    <p style="font-size: 1.1rem; color: #6c757d; margin-bottom: 2rem;" data-translate="Login to access your personalized dashboard and start managing your livestock today!">
+        Login to access your personalized dashboard and start managing your livestock today!
+    </p>
+    <a href="{% url 'login' %}" class="btn btn-primary btn-large" data-translate="Login Now">Login Now</a>
+</div>
+{% endif %}
+
+<!-- About Section -->
+<div class="card">
+    <div class="card-header" data-translate="About PastroFarm">About PastroFarm</div>
+    <p style="font-size: 1.1rem; line-height: 1.8;" data-translate="PastroFarm is a comprehensive farm management system designed for modern agricultural operations. Our integrated platform helps you manage three major farming sectors:">
+        PastroFarm is a comprehensive farm management system designed for modern agricultural operations. 
+        Our integrated platform helps you manage three major farming sectors:
+    </p>
+    <div style="margin: 1.5rem 0;">
+        <p style="font-size: 1.1rem; line-height: 1.8;"><strong style="color: #2c5f2d;">🐄 Livestock Management:</strong> Track and manage cattle (cows), sheep, and goats with detailed categorization by purpose (dairy, beef, wool, meat, fiber).</p>
+        <p style="font-size: 1.1rem; line-height: 1.8; margin-top: 1rem;"><strong style="color: #d97706;">🐔 Poultry Management:</strong> Monitor chickens, ducks, turkeys, and geese for egg production, meat production, or dual-purpose operations.</p>
+        <p style="font-size: 1.1rem; line-height: 1.8; margin-top: 1rem;"><strong style="color: #0891b2;">🐟 Aquatic Management:</strong> Manage fish farming operations including tilapia, catfish, carp, trout, salmon, and bass with batch tracking and water quality monitoring.</p>
+    </div>
+    <p style="font-size: 1.1rem; line-height: 1.8; margin-top: 1rem;" data-translate="Whether you're a farm administrator or a field worker, PastroFarm provides the tools you need to keep accurate records, make informed decisions, and improve farm productivity across all sectors.">
+        Whether you're a farm administrator or a field worker, PastroFarm provides the tools 
+        you need to keep accurate records, make informed decisions, and improve farm productivity across all sectors.
+    </p>
+</div>
+{% endblock %}

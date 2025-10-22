@@ -1,0 +1,220 @@
+{% extends 'livestock/base.html' %}
+
+{% block title %}{{ animal.tag_number }} - PastroFarm{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>
+        {% if animal.category == 'cow' %}🐄{% elif animal.category == 'sheep' %}🐑{% else %}🐐{% endif %}
+        {{ animal.tag_number }} Details
+    </h2>
+    <div style="display: flex; gap: 0.5rem;">
+        <a href="{% url 'livestock:animal_list' %}" class="btn btn-secondary">
+            <span data-translate="Back to List">← Back to List</span>
+        </a>
+        <a href="{% url 'livestock:animal_edit' animal.pk %}" class="btn btn-primary">
+            <span data-translate="Edit">✏️ Edit</span>
+        </a>
+        <a href="{% url 'livestock:animal_delete' animal.pk %}" class="btn btn-danger" 
+           style="background: #dc3545; border-color: #dc3545;">
+            <span data-translate="Delete">🗑️ Delete</span>
+        </a>
+    </div>
+</div>
+
+<!-- Basic Information -->
+<div class="card">
+    <div class="card-header">Basic Information</div>
+    <div class="detail-grid">
+        <div class="detail-item">
+            <label>Tag Number</label>
+            <value>{{ animal.tag_number }}</value>
+        </div>
+        <div class="detail-item">
+            <label>Name</label>
+            <value>{{ animal.name|default:"N/A" }}</value>
+        </div>
+        <div class="detail-item">
+            <label>Category</label>
+            <value>{{ animal.get_category_display }}</value>
+        </div>
+        <div class="detail-item">
+            <label>Breed</label>
+            <value>{{ animal.breed }}</value>
+        </div>
+        <div class="detail-item">
+            <label>Gender</label>
+            <value>{{ animal.get_gender_display }}</value>
+        </div>
+        <div class="detail-item">
+            <label>Date of Birth</label>
+            <value>{{ animal.date_of_birth|date:"M d, Y" }}</value>
+        </div>
+        <div class="detail-item">
+            <label>Age</label>
+            <value>{{ animal.age }} years old</value>
+        </div>
+        <div class="detail-item">
+            <label>Color</label>
+            <value>{{ animal.color|default:"N/A" }}</value>
+        </div>
+        <div class="detail-item">
+            <label>Weight</label>
+            <value>{{ animal.weight }} kg</value>
+        </div>
+        <div class="detail-item">
+            <label>Status</label>
+            <value>
+                <span class="badge badge-{% if animal.status == 'active' %}success{% elif animal.status == 'sold' %}info{% else %}danger{% endif %}">
+                    {{ animal.get_status_display }}
+                </span>
+            </value>
+        </div>
+    </div>
+</div>
+
+<!-- Health Status -->
+<div class="card">
+    <div class="card-header">Health Status</div>
+    <div class="detail-item">
+        <label>Health Information</label>
+        <value>{{ animal.health_status|default:"No health information recorded"|linebreaks }}</value>
+    </div>
+</div>
+
+<!-- Origin Information -->
+<div class="card">
+    <div class="card-header">Origin & Acquisition</div>
+    <div class="detail-grid">
+        <div class="detail-item">
+            <label>Source</label>
+            <value>{{ animal.source }}</value>
+        </div>
+        <div class="detail-item">
+            <label>Acquisition Date</label>
+            <value>{{ animal.acquisition_date|date:"M d, Y" }}</value>
+        </div>
+        <div class="detail-item">
+            <label>Acquisition Cost</label>
+            <value>${{ animal.acquisition_cost }}</value>
+        </div>
+    </div>
+</div>
+
+<!-- Production Records -->
+<div class="card">
+    <div class="card-header">Production Records ({{ productions.count }})</div>
+    {% if productions %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Quantity</th>
+                        <th>Date</th>
+                        <th>Quality</th>
+                        <th>Recorded By</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prod in productions %}
+                    <tr>
+                        <td>{{ prod.get_production_type_display }}</td>
+                        <td>{{ prod.quantity }} {{ prod.unit }}</td>
+                        <td>{{ prod.production_date|date:"M d, Y" }}</td>
+                        <td>{{ prod.quality_grade|default:"N/A" }}</td>
+                        <td>{{ prod.recorded_by|default:"N/A" }}</td>
+                        <td>
+                            <a href="{% url 'livestock:production_detail' prod.pk %}" class="btn btn-small btn-primary">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No production records yet.</p>
+    {% endif %}
+    <div style="margin-top: 1rem;">
+        <a href="/admin/livestock/production/add/?animal={{ animal.pk }}" class="btn btn-primary">+ Add Production</a>
+    </div>
+</div>
+
+<!-- Sales Records -->
+<div class="card">
+    <div class="card-header">Sales Records ({{ sales.count }})</div>
+    {% if sales %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Buyer</th>
+                        <th>Sale Price</th>
+                        <th>Sale Date</th>
+                        <th>Payment Status</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sale in sales %}
+                    <tr>
+                        <td>{{ sale.buyer_name }}</td>
+                        <td>${{ sale.sale_price }}</td>
+                        <td>{{ sale.sale_date|date:"M d, Y" }}</td>
+                        <td>
+                            <span class="badge badge-{% if sale.payment_status == 'paid' %}success{% elif sale.payment_status == 'partial' %}warning{% else %}danger{% endif %}">
+                                {{ sale.get_payment_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge badge-{% if sale.status == 'completed' %}success{% elif sale.status == 'pending' %}warning{% else %}danger{% endif %}">
+                                {{ sale.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'livestock:sale_detail' sale.pk %}" class="btn btn-small btn-primary">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No sales yet.</p>
+    {% endif %}
+    <div style="margin-top: 1rem;">
+        <a href="/admin/livestock/sale/add/?animal={{ animal.pk }}" class="btn btn-primary">+ Add Sale</a>
+    </div>
+</div>
+
+<!-- Additional Notes -->
+{% if animal.notes %}
+<div class="card">
+    <div class="card-header">Notes</div>
+    <div class="detail-item">
+        <value>{{ animal.notes|linebreaks }}</value>
+    </div>
+</div>
+{% endif %}
+
+<!-- Record Keeping -->
+<div class="card">
+    <div class="card-header">Record Keeping</div>
+    <div class="detail-grid">
+        <div class="detail-item">
+            <label>Registered By</label>
+            <value>{{ animal.registered_by|default:"N/A" }}</value>
+        </div>
+        <div class="detail-item">
+            <label>Registration Date</label>
+            <value>{{ animal.registration_date|date:"M d, Y H:i" }}</value>
+        </div>
+        <div class="detail-item">
+            <label>Last Updated</label>
+            <value>{{ animal.last_updated|date:"M d, Y H:i" }}</value>
+        </div>
+    </div>
+</div>
+{% endblock %}

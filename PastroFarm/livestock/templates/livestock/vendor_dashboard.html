@@ -1,0 +1,458 @@
+{% extends 'livestock/base.html' %}
+{% load static %}
+
+{% block title %}Vendor Dashboard - PastroFarm{% endblock %}
+
+{% block extra_css %}
+<style>
+    .vendor-dashboard {
+        padding: 0;
+    }
+    
+    .dashboard-header {
+        background: linear-gradient(135deg, #2c5f2d 0%, #4a9d4f 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    
+    .dashboard-header h2 {
+        margin: 0;
+        font-size: 2rem;
+    }
+    
+    .dashboard-header p {
+        margin: 0.5rem 0 0 0;
+        opacity: 0.9;
+    }
+    
+    .chart-container {
+        position: relative;
+        height: 300px;
+        margin: 1rem 0;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 10px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    }
+    
+    .stat-card .icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+    
+    .stat-card .value {
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: #2c5f2d;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-card .label {
+        font-size: 1rem;
+        color: #6c757d;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .stat-card.revenue {
+        background: linear-gradient(135deg, #2c5f2d 0%, #4a9d4f 100%);
+        color: white;
+    }
+    
+    .stat-card.revenue .value,
+    .stat-card.revenue .label {
+        color: white;
+    }
+    
+    .content-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .table-container {
+        background: white;
+        border-radius: 10px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .table-container h3 {
+        margin-top: 0;
+        color: #2c5f2d;
+        border-bottom: 2px solid #4a9d4f;
+        padding-bottom: 0.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .data-table th,
+    .data-table td {
+        padding: 0.75rem;
+        text-align: left;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .data-table th {
+        background-color: #f8f9fa;
+        font-weight: 600;
+        color: #495057;
+    }
+    
+    .data-table tr:hover {
+        background-color: #f8f9fa;
+    }
+    
+    .badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+    
+    .badge.completed {
+        background-color: #d4edda;
+        color: #155724;
+    }
+    
+    .badge.pending {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+    
+    .badge.active {
+        background-color: #d1ecf1;
+        color: #0c5460;
+    }
+    
+    @media (max-width: 1024px) {
+        .content-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .dashboard-header h2 {
+            font-size: 1.5rem;
+        }
+        
+        .stat-card .icon {
+            font-size: 2rem;
+        }
+        
+        .stat-card .value {
+            font-size: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="vendor-dashboard">
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h2>🏪 <span data-translate="Vendor Dashboard">Vendor Dashboard</span></h2>
+                <p data-translate="Welcome to your sales and inventory overview">Welcome to your sales and inventory overview</p>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+                <a href="{% url 'livestock:animal_create' %}" class="btn" 
+                   style="background: white; color: #2c5f2d; font-weight: 600; padding: 0.75rem 1.5rem; border-radius: 5px; text-decoration: none; transition: transform 0.2s; display: inline-block;">
+                    ➕ <span data-translate="Register Animal">Register Animal</span>
+                </a>
+                <a href="{% url 'livestock:animal_list' %}" class="btn" 
+                   style="background: rgba(255,255,255,0.2); color: white; font-weight: 600; padding: 0.75rem 1.5rem; border-radius: 5px; text-decoration: none; border: 2px solid white; transition: transform 0.2s; display: inline-block;">
+                    🐮 <span data-translate="View Animals">View Animals</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="icon">🐮</div>
+            <div class="value">{{ total_animals }}</div>
+            <div class="label" data-translate="Available Animals">Available Animals</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="icon">💼</div>
+            <div class="value">{{ total_sales }}</div>
+            <div class="label" data-translate="Completed Sales">Completed Sales</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="icon">⏳</div>
+            <div class="value">{{ pending_sales }}</div>
+            <div class="label" data-translate="Pending Sales">Pending Sales</div>
+        </div>
+        
+        <div class="stat-card revenue">
+            <div class="icon">💰</div>
+            <div class="value">${{ total_revenue|floatformat:2 }}</div>
+            <div class="label" data-translate="Total Revenue">Total Revenue</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="icon">📅</div>
+            <div class="value">${{ monthly_revenue|floatformat:2 }}</div>
+            <div class="label" data-translate="This Month">This Month</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="icon">🐄</div>
+            <div class="value">{{ total_cows }}</div>
+            <div class="label" data-translate="Cows">Cows</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="icon">🐑</div>
+            <div class="value">{{ total_sheep }}</div>
+            <div class="label" data-translate="Sheep">Sheep</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="icon">🐐</div>
+            <div class="value">{{ total_goats }}</div>
+            <div class="label" data-translate="Goats">Goats</div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="content-grid">
+        <!-- Sales Trend Chart -->
+        <div class="card">
+            <div class="card-header"><span data-translate="Sales Trend (Last 6 Months)">📈 Sales Trend (Last 6 Months)</span></div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="salesTrendChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Revenue by Category Chart -->
+        <div class="card">
+            <div class="card-header"><span data-translate="Revenue by Category">💵 Revenue by Category</span></div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="categoryRevenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Sales and Available Animals -->
+    <div class="content-grid">
+        <!-- Recent Sales -->
+        <div class="table-container">
+            <h3>🛒 <span data-translate="Recent Sales">Recent Sales</span></h3>
+            {% if recent_sales %}
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th data-translate="Animal">Animal</th>
+                        <th data-translate="Buyer">Buyer</th>
+                        <th data-translate="Price">Price</th>
+                        <th data-translate="Status">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sale in recent_sales %}
+                    <tr>
+                        <td>{{ sale.animal.tag_number }}</td>
+                        <td>{{ sale.buyer_name }}</td>
+                        <td>${{ sale.sale_price|floatformat:2 }}</td>
+                        <td>
+                            <span class="badge {{ sale.status }}">
+                                {{ sale.get_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p data-translate="No recent sales">No recent sales</p>
+            {% endif %}
+            <div style="margin-top: 1rem; text-align: center;">
+                <a href="{% url 'livestock:sale_list' %}" class="btn btn-primary" data-translate="View All Sales">View All Sales</a>
+            </div>
+        </div>
+
+        <!-- Available Animals -->
+        <div class="table-container">
+            <h3>🐮 <span data-translate="Available Animals">Available Animals</span></h3>
+            {% if available_animals %}
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th data-translate="Tag">Tag</th>
+                        <th data-translate="Category">Category</th>
+                        <th data-translate="Breed">Breed</th>
+                        <th data-translate="Status">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for animal in available_animals %}
+                    <tr>
+                        <td>{{ animal.tag_number }}</td>
+                        <td>{{ animal.get_category_display }}</td>
+                        <td>{{ animal.breed }}</td>
+                        <td>
+                            <span class="badge active">
+                                {{ animal.get_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p data-translate="No animals available">No animals available</p>
+            {% endif %}
+            <div style="margin-top: 1rem; text-align: center;">
+                <a href="{% url 'livestock:animal_list' %}" class="btn btn-primary" data-translate="View All Animals">View All Animals</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script>
+    // Sales Trend Chart
+    const salesCtx = document.getElementById('salesTrendChart').getContext('2d');
+    const salesTrendChart = new Chart(salesCtx, {
+        type: 'line',
+        data: {
+            labels: {{ month_labels_json|safe }},
+            datasets: [
+                {
+                    label: 'Number of Sales',
+                    data: {{ monthly_sales_json|safe }},
+                    borderColor: '#4a9d4f',
+                    backgroundColor: 'rgba(74, 157, 79, 0.1)',
+                    tension: 0.3,
+                    fill: true
+                },
+                {
+                    label: 'Revenue ($)',
+                    data: {{ monthly_revenue_json|safe }},
+                    borderColor: '#2c5f2d',
+                    backgroundColor: 'rgba(44, 95, 45, 0.1)',
+                    tension: 0.3,
+                    fill: true,
+                    yAxisID: 'y1'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                mode: 'index',
+                intersect: false,
+            },
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top'
+                }
+            },
+            scales: {
+                y: {
+                    type: 'linear',
+                    display: true,
+                    position: 'left',
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Number of Sales'
+                    }
+                },
+                y1: {
+                    type: 'linear',
+                    display: true,
+                    position: 'right',
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Revenue ($)'
+                    },
+                    grid: {
+                        drawOnChartArea: false,
+                    },
+                }
+            }
+        }
+    });
+
+    // Revenue by Category Chart
+    const categoryCtx = document.getElementById('categoryRevenueChart').getContext('2d');
+    const categoryRevenueChart = new Chart(categoryCtx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ category_labels_json|safe }},
+            datasets: [{
+                label: 'Revenue ($)',
+                data: {{ category_revenue_json|safe }},
+                backgroundColor: [
+                    'rgba(74, 157, 79, 0.8)',
+                    'rgba(44, 95, 45, 0.8)',
+                    'rgba(92, 184, 92, 0.8)',
+                    'rgba(60, 118, 61, 0.8)'
+                ],
+                borderColor: [
+                    '#4a9d4f',
+                    '#2c5f2d',
+                    '#5cb85c',
+                    '#3c763d'
+                ],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

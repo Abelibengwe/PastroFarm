@@ -1,0 +1,450 @@
+{% extends 'livestock/base.html' %}
+{% load static %}
+
+{% block title %}{% if is_edit %}Edit Animal{% else %}Register New Animal{% endif %} - PastroFarm{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Category-specific background images for form page */
+    .animal-form-wrapper {
+        position: relative;
+        min-height: 100vh;
+    }
+    
+    .animal-form-wrapper::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100vw;
+        height: 100vh;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        opacity: 0.35;
+        z-index: -1;
+        pointer-events: none;
+        filter: brightness(1.1) contrast(1.1);
+    }
+    
+    {% if preselected_category == 'cow' or is_edit and animal.category == 'cow' %}
+    .animal-form-wrapper::before {
+        background-image: url("{% static 'images/cattles/cow.webp' %}");
+    }
+    {% elif preselected_category == 'sheep' or is_edit and animal.category == 'sheep' %}
+    .animal-form-wrapper::before {
+        background-image: url("{% static 'images/cattles/sheep.jpg' %}");
+    }
+    {% elif preselected_category == 'goat' or is_edit and animal.category == 'goat' %}
+    .animal-form-wrapper::before {
+        background-image: url("{% static 'images/cattles/goat.jpg' %}");
+    }
+    {% endif %}
+    
+    .form-container {
+        max-width: 900px;
+        margin: 0 auto;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(3px);
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+    
+    .form-header {
+        border-bottom: 3px solid #4a9d4f;
+        padding-bottom: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .form-header h2 {
+        color: #2c5f2d;
+        margin: 0;
+    }
+    
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-group-full {
+        grid-column: 1 / -1;
+    }
+    
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .form-group label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+    }
+    
+    .form-group label .required {
+        color: #dc3545;
+        margin-left: 0.25rem;
+    }
+    
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        padding: 0.75rem;
+        border: 1px solid #ced4da;
+        border-radius: 5px;
+        font-size: 1rem;
+        transition: border-color 0.3s;
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #4a9d4f;
+        box-shadow: 0 0 0 0.2rem rgba(74, 157, 79, 0.25);
+    }
+    
+    .form-group textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+    
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid #e9ecef;
+    }
+    
+    .btn-submit {
+        background: linear-gradient(135deg, #2c5f2d 0%, #4a9d4f 100%);
+        color: white;
+        padding: 0.75rem 2rem;
+        border: none;
+        border-radius: 5px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+    
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    
+    .btn-cancel {
+        background: #6c757d;
+        color: white;
+        padding: 0.75rem 2rem;
+        border: none;
+        border-radius: 5px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        transition: background 0.2s;
+    }
+    
+    .btn-cancel:hover {
+        background: #5a6268;
+    }
+    
+    .help-text {
+        font-size: 0.85rem;
+        color: #6c757d;
+        margin-top: 0.25rem;
+    }
+    
+    .section-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #2c5f2d;
+        margin: 2rem 0 1rem 0;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #e9ecef;
+    }
+    
+    @media (max-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .form-actions {
+            flex-direction: column;
+        }
+        
+        .btn-submit,
+        .btn-cancel {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="animal-form-wrapper">
+<div class="form-container">
+    <div class="form-header">
+        <h2>
+            {% if is_edit %}
+                ✏️ <span data-translate="Edit Animal">Edit Animal</span>: {{ animal.tag_number }}
+            {% else %}
+                {% if preselected_category == 'cow' %}
+                    🐄 <span data-translate="Register New Cow">Register New Cow</span>
+                {% elif preselected_category == 'sheep' %}
+                    🐑 <span data-translate="Register New Sheep">Register New Sheep</span>
+                {% elif preselected_category == 'goat' %}
+                    🐐 <span data-translate="Register New Goat">Register New Goat</span>
+                {% else %}
+                    ➕ <span data-translate="Register New Animal">Register New Animal</span>
+                {% endif %}
+            {% endif %}
+        </h2>
+    </div>
+    
+    <form method="post" action="">
+        {% csrf_token %}
+        
+        <!-- Basic Information -->
+        <div class="section-title" data-translate="Basic Information">📋 Basic Information</div>
+        
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="tag_number">
+                    <span data-translate="Tag Number">Tag Number</span>
+                    <span class="required">*</span>
+                </label>
+                <input type="text" id="tag_number" name="tag_number" 
+                       value="{% if is_edit %}{{ animal.tag_number }}{% endif %}" 
+                       required>
+                <span class="help-text" data-translate="Unique identification number">Unique identification number</span>
+            </div>
+            
+            <div class="form-group">
+                <label for="name">
+                    <span data-translate="Name">Name</span>
+                </label>
+                <input type="text" id="name" name="name" 
+                       value="{% if is_edit %}{{ animal.name }}{% endif %}">
+                <span class="help-text" data-translate="Optional animal name">Optional animal name</span>
+            </div>
+            
+            <div class="form-group">
+                <label for="category">
+                    <span data-translate="Category">Category</span>
+                    <span class="required">*</span>
+                </label>
+                <select id="category" name="category" required>
+                    {% if category_choices|length > 1 %}
+                        <option value="">-- Select Category --</option>
+                    {% endif %}
+                    {% for value, label in category_choices %}
+                        <option value="{{ value }}" 
+                            {% if is_edit and animal.category == value %}selected
+                            {% elif not is_edit and preselected_category == value %}selected
+                            {% elif category_choices|length == 1 %}selected
+                            {% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <!-- Purpose field - only shown for cows -->
+            <div class="form-group" id="purpose-field" style="display: none;">
+                <label for="purpose">
+                    <span data-translate="Purpose">Purpose</span>
+                    <span class="required">*</span>
+                </label>
+                <select id="purpose" name="purpose">
+                    <option value="">-- Select Purpose --</option>
+                    {% for value, label in purpose_choices %}
+                        <option value="{{ value }}" 
+                            {% if is_edit and animal.purpose == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <span class="help-text" data-translate="Dairy, Beef, or Dual Purpose">Dairy, Beef, or Dual Purpose</span>
+            </div>
+            
+            <div class="form-group">
+                <label for="breed">
+                    <span data-translate="Breed">Breed</span>
+                    <span class="required">*</span>
+                </label>
+                <input type="text" id="breed" name="breed" 
+                       value="{% if is_edit %}{{ animal.breed }}{% endif %}" 
+                       required>
+            </div>
+            
+            <div class="form-group">
+                <label for="gender">
+                    <span data-translate="Gender">Gender</span>
+                    <span class="required">*</span>
+                </label>
+                <select id="gender" name="gender" required>
+                    <option value="">-- Select Gender --</option>
+                    {% for value, label in gender_choices %}
+                        <option value="{{ value }}" {% if is_edit and animal.gender == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="date_of_birth">
+                    <span data-translate="Date of Birth">Date of Birth</span>
+                    <span class="required">*</span>
+                </label>
+                <input type="date" id="date_of_birth" name="date_of_birth" 
+                       value="{% if is_edit %}{{ animal.date_of_birth|date:'Y-m-d' }}{% endif %}" 
+                       required>
+            </div>
+            
+            <div class="form-group">
+                <label for="color">
+                    <span data-translate="Color">Color</span>
+                </label>
+                <input type="text" id="color" name="color" 
+                       value="{% if is_edit %}{{ animal.color }}{% endif %}">
+            </div>
+            
+            <div class="form-group">
+                <label for="weight">
+                    <span data-translate="Weight (kg)">Weight (kg)</span>
+                    <span class="required">*</span>
+                </label>
+                <input type="number" step="0.01" id="weight" name="weight" 
+                       value="{% if is_edit %}{{ animal.weight }}{% endif %}" 
+                       required>
+            </div>
+        </div>
+        
+        <!-- Status & Health -->
+        <div class="section-title" data-translate="Status & Health">🏥 Status & Health</div>
+        
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="status">
+                    <span data-translate="Status">Status</span>
+                    <span class="required">*</span>
+                </label>
+                <select id="status" name="status" required>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if is_edit and animal.status == value %}selected{% elif not is_edit and value == 'active' %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="health_status">
+                    <span data-translate="Health Status">Health Status</span>
+                </label>
+                <input type="text" id="health_status" name="health_status" 
+                       value="{% if is_edit %}{{ animal.health_status }}{% endif %}">
+            </div>
+        </div>
+        
+        <!-- Acquisition Information -->
+        <div class="section-title" data-translate="Acquisition Information">📦 Acquisition Information</div>
+        
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="source">
+                    <span data-translate="Source">Source</span>
+                    <span class="required">*</span>
+                </label>
+                <input type="text" id="source" name="source" 
+                       value="{% if is_edit %}{{ animal.source }}{% endif %}" 
+                       required>
+                <span class="help-text" data-translate="Where was the animal acquired from">Where was the animal acquired from</span>
+            </div>
+            
+            <div class="form-group">
+                <label for="acquisition_date">
+                    <span data-translate="Acquisition Date">Acquisition Date</span>
+                    <span class="required">*</span>
+                </label>
+                <input type="date" id="acquisition_date" name="acquisition_date" 
+                       value="{% if is_edit %}{{ animal.acquisition_date|date:'Y-m-d' }}{% endif %}" 
+                       required>
+            </div>
+            
+            <div class="form-group form-group-full">
+                <label for="acquisition_cost">
+                    <span data-translate="Acquisition Cost ($)">Acquisition Cost ($)</span>
+                </label>
+                <input type="number" step="0.01" id="acquisition_cost" name="acquisition_cost" 
+                       value="{% if is_edit %}{{ animal.acquisition_cost }}{% else %}0{% endif %}">
+            </div>
+        </div>
+        
+        <!-- Additional Notes -->
+        <div class="section-title" data-translate="Additional Notes">📝 Additional Notes</div>
+        
+        <div class="form-group">
+            <label for="notes">
+                <span data-translate="Notes">Notes</span>
+            </label>
+            <textarea id="notes" name="notes">{% if is_edit %}{{ animal.notes }}{% endif %}</textarea>
+            <span class="help-text" data-translate="Any additional information about the animal">Any additional information about the animal</span>
+        </div>
+        
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <a href="{% if is_edit %}{% url 'livestock:animal_detail' animal.pk %}{% else %}{% url 'livestock:animal_list' %}{% endif %}" 
+               class="btn-cancel" data-translate="Cancel">Cancel</a>
+            <button type="submit" class="btn-submit">
+                {% if is_edit %}
+                    💾 <span data-translate="Update Animal">Update Animal</span>
+                {% else %}
+                    ➕ <span data-translate="Register Animal">Register Animal</span>
+                {% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+</div> <!-- Close animal-form-wrapper -->
+
+<script>
+// Show/hide purpose field based on category selection
+document.addEventListener('DOMContentLoaded', function() {
+    const categoryField = document.getElementById('category');
+    const purposeField = document.getElementById('purpose-field');
+    const purposeSelect = document.getElementById('purpose');
+    
+    function togglePurposeField() {
+        if (categoryField.value === 'cow') {
+            purposeField.style.display = 'block';
+            purposeSelect.setAttribute('required', 'required');
+        } else {
+            purposeField.style.display = 'none';
+            purposeSelect.removeAttribute('required');
+            purposeSelect.value = ''; // Clear selection
+        }
+    }
+    
+    // Check on page load
+    togglePurposeField();
+    
+    // Check when category changes
+    categoryField.addEventListener('change', togglePurposeField);
+});
+</script>
+
+{% endblock %}
